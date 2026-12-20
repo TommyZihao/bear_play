@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf7f1">
+<title>毛眉齐 · 表情剧场</title>
+<style>
+:root{--ink:#422e23;--light:#78675b;--line:#e9dfd4;--amber:#a04915;--paper:#fffdfa;--green:#246452;--red:#b62d28}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#faf7f1;font:15px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button{appearance:none;font:inherit;font-weight:650;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid #328a77;outline-offset:3px}
+button:active:enabled{transform:scale(.97)}
+h1,h2,h3,p{margin:0}
+h1{font-size:21px;letter-spacing:.5px}
+h1 span{font-weight:500;font-size:16px;color:#715442;border-left:1px solid #dfceba;margin-left:14px;padding-left:14px;vertical-align:2px}
+h2{font-size:21px;letter-spacing:.3px}
+h3{font-size:17px}
+.wrap{width:min(1160px,94%);margin:auto}
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+header{position:sticky;top:0;z-index:10;background:#fffdf9;border-bottom:1px solid var(--line)}
+.toolbar{height:78px}
+.logo{height:40px;width:40px}
+.actions{margin-left:auto;gap:16px}
+.switch{display:flex;border-radius:14px;padding:4px;background:#f0ebe4;gap:2px}
+.switch button{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;padding:8px 16px;color:#776658;white-space:nowrap;font-size:14px}
+.switch button[aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 4px #5531111c}
+.switch button:disabled[aria-pressed=false]{opacity:.53}
+.switch button:enabled:hover{background:#fff9f1}
+#real[aria-pressed=true]{background:#ffda9c;color:#6f320e}
+#stop{color:white;background:var(--red);border-radius:13px;min-height:46px;padding:10px 17px;font-size:16px;gap:9px}
+#stop:hover{background:#96201c}
+#stop i{width:12px;height:12px;background:white;border-radius:2px}
+kbd{font:600 11px system-ui;border:1px solid #ffffff77;padding:1px 5px;border-radius:5px}
+svg.icon{height:1.35em;width:1.35em;display:block;flex:none}
+main.wrap{display:grid;grid-template-columns:44fr 56fr;gap:clamp(20px,2.4vw,36px);padding:26px 0}
+.stage{background:var(--paper);border:1px solid #eadac6;border-radius:26px;overflow:hidden;box-shadow:0 4px 16px #7a4f2006;scroll-margin-top:88px}
+.screen{height:clamp(248px,35vh,365px);position:relative;background:radial-gradient(ellipse at 50% 61%,#fff6d3 0,#ffe7b8 57%,#fbd6a6)}
+.screen:before{content:'';position:absolute;inset:0;opacity:.32;background:radial-gradient(#d9a25c 1px,transparent 1.5px) 2px 3px/20px 20px;mask-image:linear-gradient(to right,black,transparent 38%,transparent 62%,black)}
+#face{position:absolute;inset:3% 5% 4%;filter:drop-shadow(0 10px 5px #a2581c20)}
+.flair{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.tag{position:absolute;top:16px;left:17px;border-radius:99px;background:#fffaf0d4;color:#7f4c23;display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:12px;font-weight:650}
+.tag:before{content:"";width:7px;height:7px;border-radius:50%;background:#388068}
+[data-live=true] .tag{color:#8c300f;background:#fff0da}
+[data-live=true] .tag:before{background:#d94916}
+#progress{height:5px;background:#f6d6a0}
+#progress div{height:100%;background:#db782f;transform-origin:left;transform:scaleX(0)}
+.readout{padding:16px 21px 18px}
+#caption{font-size:19px}
+#detail{margin:3px 0 12px;color:#725d4b;line-height:1.6;font-size:14px}
+#phase{font-size:12px;font-weight:650;color:var(--amber);white-space:nowrap}
+#notice{display:flex;font-size:13px;align-items:center;gap:7px;color:var(--green);border-top:1px dashed var(--line);padding-top:11px;overflow-wrap:anywhere}
+#notice:before{content:"";flex:none;display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}
+#notice.warn{font-weight:700;color:var(--red)}
+.games{display:grid;grid-template-columns:1fr 1.16fr;gap:12px;margin-top:16px}
+.game{display:flex;flex-direction:column;gap:7px;border-radius:21px;padding:16px 17px 17px;color:#31584d;background:#e0efe4}
+.game .row{gap:6px}
+.game h3{letter-spacing:.2px}
+.game p{font-size:13px;margin-bottom:auto;min-height:42px}
+.guess{background:#eee8fa;color:#5d477d}
+#score{font-size:12px;font-weight:650;white-space:nowrap;margin-left:auto;font-variant-numeric:tabular-nums}
+.game button{color:#fff;background:#2f6756;border-radius:11px;font-size:14px;min-height:39px;padding:7px 9px;flex:auto;display:flex;align-items:center;justify-content:center;gap:6px}
+.game button:hover:enabled{background:#184d40}
+.game button:disabled{opacity:.57}
+.guess button{background:#6d5694}
+.guess button:hover:enabled{background:#523879}
+.note{font-size:12px;color:var(--light);margin:14px 3px 0}
+.list-head{padding:1px 1px 7px}
+#count{color:#87654b;font:600 12px system-ui;background:#f0e8df;padding:4px 9px;border-radius:8px;vertical-align:3px;letter-spacing:0}
+.amount{font-size:13px;color:var(--light)}
+.amount .switch{border-radius:12px;padding:3px}
+.amount button{padding:7px 13px;font-size:13px;font-variant-numeric:tabular-nums;border-radius:9px}
+.amount button[aria-pressed=true]{color:var(--ink)}
+#hint{font-size:13px;color:var(--light);margin:0 0 15px 1px}
+[data-live=true] #hint{color:#99340e;font-weight:650}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.scene{min-width:0;position:relative;text-align:left;display:flex;align-items:center;gap:clamp(10px,1vw,15px);height:clamp(86px,12vh,109px);padding:10px clamp(11px,1.2vw,19px);background:var(--paper);border-radius:18px;border:1px solid var(--line);box-shadow:0 2px 0 #6f482308}
+.scene:hover:enabled,.scene.active{border-color:#dc995e;box-shadow:0 3px 12px #7a4f2010;background:#fff9ee}
+.scene:disabled:not(.active){opacity:.69}
+.scene strong{font-size:16px;font-weight:700;display:block}
+.scene small{display:block;color:var(--light);font-size:12px;margin-top:4px;font-weight:500;font-variant-numeric:tabular-nums}
+.patch{border-radius:16px;display:grid;place-items:center;width:clamp(40px,4vw,55px);aspect-ratio:1;flex:none;font-size:21px}
+.play{margin-left:auto;display:grid;place-items:center;height:28px;width:28px;border:1px solid #ece1d4;background:#fcf7f1;border-radius:50%;color:#8b5b36;flex:none;font-size:12px}
+.scene:hover:enabled .play,.scene.active .play{background:#a94e1e;color:white;border-color:#a94e1e}
+#alarm{background:#9a201c;color:white;text-align:center;font-weight:700;font-size:14px;padding:7px}
+[hidden]{display:none!important}
+@media(min-width:941px) and (min-height:780px){.console{align-self:start;position:sticky;top:100px}}
+@media(max-width:1030px){
+  .wrap{width:95%}.scene{gap:10px}.scene strong{font-size:15px}.patch{font-size:18px;border-radius:13px}
+  .game{padding:14px 12px}.game h3{font-size:16px}.game p{font-size:12px}.amount{gap:6px}.amount button{padding:7px 10px}
+}
+@media(max-width:925px){
+  .play{width:22px;height:22px;font-size:10px}.scene{gap:8px;padding:9px}.patch{width:35px;font-size:17px}
+  #list{gap:9px}.game .row{gap:4px}.game h3{font-size:15px}.games{gap:8px}.game{padding:13px 10px}
+  .toolbar{height:68px}.screen{height:255px}h2{font-size:19px}
+}
+@media(max-width:820px){
+  .wrap{width:min(95%,650px)}main.wrap{grid-template-columns:1fr;padding-top:16px;gap:22px}
+  .game{padding:15px}.game h3{font-size:17px}.game p{font-size:13px}.scene{height:82px;padding:11px;gap:12px}
+  .patch{width:44px;font-size:19px}.play{width:25px;height:25px;font-size:11px}
+  .actions{gap:10px}.switch button{padding:8px 12px}.logo{width:34px;height:34px}
+  .screen{height:235px}.readout{padding:13px 17px}
+}
+@media(max-width:615px){
+  .wrap{width:calc(100% - 24px)}.toolbar{height:60px;gap:5px}.brand{gap:5px}.logo{height:26px;width:26px}
+  h1{font-size:16px}h1 span,.switch svg,kbd{display:none!important}
+  .actions{gap:7px}.switch button,.amount button{font-size:12px;padding:7px}
+  #stop{font-size:14px;padding:8px 11px;min-height:36px;border-radius:10px;gap:6px}
+  #stop i{width:10px;height:10px}
+  .screen{height:195px}.stage{border-radius:19px}.tag{font-size:10px;left:10px;top:10px;padding:4px 7px}
+  #caption{font-size:17px}#detail{font-size:13px;margin-bottom:8px}#notice{padding-top:8px;font-size:12px}
+  .readout{padding:11px 13px}.games{margin-top:11px;grid-template-columns:1fr 1.1fr}.game{padding:12px 10px;border-radius:16px}
+  .game h3{font-size:15px}.game p{font-size:12px;min-height:37px}.game button{font-size:13px;min-height:36px;padding:7px}
+  .game .row{gap:4px}.game .row>.icon{height:18px;width:18px}.amount{font-size:12px}#score{font-size:11px}
+  .scene{height:72px;padding:8px;gap:7px;border-radius:14px}.scene strong{font-size:14px}
+  .scene small{font-size:11px}.patch{width:34px;font-size:16px;border-radius:11px}
+  .play{width:20px;height:20px;font-size:10px}.note{font-size:11px;margin-top:10px}#hint{font-size:12px;margin-bottom:10px}
+}
+@media(max-width:440px){.play{display:none}.scene strong{font-size:13px}}
+@media(max-width:370px){.logo,.game .row>.icon{display:none}.patch{width:28px;font-size:14px}.scene strong{font-size:12px}.game{padding:11px 8px}.game h3{font-size:14px}.game button{padding:5px}.scene{gap:5px}.switch button{padding:7px 5px}}
+.soundbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;margin:4px 0 12px;font-size:13px;color:var(--light)}
+.soundbar select{color:var(--green);font:inherit;font-weight:650;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px}
+#list h3{grid-column:1/-1;display:flex;gap:12px;align-items:baseline;margin:8px 1px 0}
+#list h3 small{font-size:12px;color:var(--light);font-weight:400}
+#list .drama{grid-column:1/-1;min-height:74px;height:auto;gap:12px;padding:12px 15px}
+.drama .words{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;flex:1;gap:12px}
+.drama .prompt{border-left:1px solid var(--line);padding-left:14px;color:var(--green);font-size:14px;font-weight:600}
+.prompt em{display:block;font-style:normal;font-weight:500;font-size:12px;color:var(--light);margin-bottom:3px}
+#subtitle{color:#794022;font-size:17px;font-weight:700;line-height:1.55;margin-top:5px}
+#subtitle:empty{display:none}
+@media(max-width:560px){#list .drama{padding:10px;gap:9px}.drama .words{gap:5px}.drama .prompt{font-size:13px;padding-left:9px}#list h3{gap:7px}.drama .play{display:none}}
+
+#duet{padding:17px 20px;border:1px solid #d3dfd6;border-radius:18px;background:#ecf4ed;margin:12px 0 20px}
+#shows{display:flex;margin:0 0 14px}#shows button{flex:1;padding:9px 4px;font-size:14px}#beats{display:flex;gap:3px;flex-wrap:wrap;margin:14px 0}
+#beats span{flex:1;min-width:38px;font-size:12px;line-height:26px;border-bottom:3px solid #cbdcd2;color:#567064;text-align:center}
+#beats span.current{border-color:#c45222;color:#963c15;background:#fff6ec;font-weight:700}
+#armLabel{display:block;font-size:13px;margin:8px 0;color:#54695b}
+#duet h3{font-size:17px;color:#1b503f}
+#duet small{color:#765842;font-size:12px}
+#duet .row{flex-wrap:wrap}
+#duet #shortCue{display:block;margin:-5px 0 12px;font-size:14px;font-weight:600;color:#19644e}
+#cueNo{font-size:13px;color:#45695e}
+#cueLine{font-size:21px;color:#143e32;font-weight:700;letter-spacing:.03em;margin:11px 0}
+#heard{margin-top:10px;color:#445d54;font-size:13px}
+#listen,#rewind{border-radius:11px;padding:9px 14px;font-weight:600;font-size:14px}
+#listen{background:var(--green);color:white}
+#listen:disabled,#rewind:disabled{opacity:.5}
+#rewind{background:#fff9}
+#duet .privacy{margin:9px 0 0;font-size:12px;color:#5d7269}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap row toolbar">
+    <div class="brand row">
+      <svg class="logo" aria-hidden="true" viewBox="0 0 42 42">
+        <rect width="42" height="42" fill="#533325" rx="14"/>
+        <g fill="#ffc16b"><circle cx="11" cy="13" r="6"/><circle cx="31" cy="13" r="6"/><ellipse cx="21" cy="22" rx="15.5" ry="13.5"/></g>
+        <ellipse cx="21" cy="28" rx="8" ry="6" fill="#fff0cd"/>
+        <path d="M10 17q4-3 8-2m6 0q4-1 8 2" stroke="#533325" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <g fill="#533325"><circle cx="15" cy="21" r="1.7"/><circle cx="27" cy="21" r="1.7"/><path d="M18 25c0-2 6-2 6 0s-3 4-3 4-3-2-3-4"/></g>
+      </svg>
+      <h1>毛眉齐<span>表情剧场</span></h1>
+    </div>
+    <div class="row actions">
+      <div class="switch" role="group" aria-label="播放模式">
+        <button id="offline" aria-pressed="true"><span data-icon="screen"></span>离线预览</button>
+        <button id="real" aria-pressed="false" disabled><span data-icon="robot"></span>实机表演</button>
+      </div>
+      <button id="stop" class="row" aria-keyshortcuts="Escape"><i></i>停止<kbd>Esc</kbd></button>
+    </div>
+  </div>
+  <div id="alarm" role="alert" hidden></div>
+</header>
+<main class="wrap">
+  <div class="console">
+    <section class="stage" aria-label="目标姿态">
+      <div class="screen">
+        <svg class="flair" aria-hidden="true" viewBox="0 0 500 320" fill="none">
+          <path d="M63 93Q63 114 48 115Q63 116 63 137Q64 116 79 115Q64 114 63 93M428 234Q428 250 416 250Q428 251 428 267Q429 251 441 250Q429 250 428 234" fill="#fffdf1"/>
+          <path d="M437 84l4-15m9 22 12-7M61 226l-10 5m16 4-4 11" stroke="#e59748" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="407" cy="43" r="4" fill="#fff"/><circle cx="95" cy="259" r="4" fill="#fff"/>
+        </svg>
+        <div id="face"></div><span class="tag" id="tag">离线预览</span>
+      </div>
+      <div id="progress"><div></div></div>
+      <div class="readout" aria-live="polite">
+        <div class="row between"><h2 id="caption">今天想看什么表情？</h2><strong id="phase"></strong></div>
+        <p id="detail">选一段表演，或和毛眉齐玩一局。</p>
+        <div id="subtitle"></div><div id="notice">正在读取剧场状态…</div>
+      </div>
+    </section>
+    <section class="games" aria-label="互动游戏">
+      <article class="game">
+        <div class="row"><span data-icon="question"></span><h3>问问小熊</h3></div>
+        <p id="askText" aria-live="polite">心里想个问题，小熊随机点头或摇头。</p>
+        <button id="ask" disabled>听它回答<span data-icon="arrow"></span></button>
+      </article>
+      <article class="game guess">
+        <div class="row"><span data-icon="dice"></span><h3>猜猜看</h3><span id="score">猜中 0 / 0</span></div>
+        <p id="guessText" aria-live="polite">猜你面前的小熊往哪边看。按你的左右选。</p>
+        <div class="row"><button id="left" disabled>← 左边</button><button id="right" disabled>右边 →</button></div>
+      </article>
+    </section>
+    <p class="note">头像示意 11 路目标姿态，小幅动作会放大显示。实机没有角度回读。</p>
+  </div>
+  <section aria-label="表演单">
+    <div class="list-head row between">
+      <h2>表演单 <span id="count">…</span></h2>
+      <div class="amount row">动作幅度
+        <div class="switch" role="group" aria-label="动作幅度">
+          <button id="soft" aria-pressed="false">轻柔 75%</button>
+          <button id="full" aria-pressed="true">标准 100%</button>
+        </div>
+      </div>
+    </div>
+    <div class="soundbar"><label>配音 <select id="sound">
+      <option value="auto">Q1 扬声器</option><option value="mute">静音</option>
+    </select></label><span id="audioHint"></span></div>
+    <p id="hint">点选后预览一次，实机保持静止。</p>
+    <section id="duet" aria-label="双人接戏">
+      <div id="shows" class="switch" role="group" aria-label="选择剧目">
+        <button id="maShow" aria-pressed="true">马国成上堂</button>
+        <button id="kxShow" aria-pressed="false">大清第一巴图鲁</button>
+      </div>
+      <div class="row between"><h3 id="showTitle">马国成上堂</h3><span id="cueNo"></span></div>
+      <small id="credits">你演传令官、同僚和人群，小熊演马国成。原声含粗口。</small>
+      <div id="beats" aria-label="七段戏"><span>传唤</span><span>鼓劲</span><span>提气</span><span>甩辫</span><span>起哄</span><span>指骂</span><span>喝彩</span></div>
+      <p id="cueLine" aria-live="polite"></p>
+      <small id="shortCue"></small>
+      <label id="armLabel"><input id="arms" type="checkbox" disabled> 上肢联动 · 仅在站稳、双臂周围留空且有人看护时勾选</label>
+      <label style="display:block;margin:8px 0"><input id="steps" type="checkbox" disabled> 马国成上场小步 · 双脚须自由站地，四周和线缆留空</label>
+      <div class="row"><button id="listen" disabled>开麦搭戏</button><button id="rewind">从头开始</button></div>
+      <p id="heard" aria-live="polite">看到「正在听」后念台词，抓住关键词即可，少说几个字也能接戏。</p>
+      <p class="privacy">轮到你时持续收音，停顿或说错都可以接着说。小熊表演时关闭麦克风。经局域网送到 Q1 的 RK3576 识别，不保存录音。按 Esc 停止。</p>
+    </section>
+    <div id="list"></div>
+    <p class="note">时长仅含表演动作。实机启动前有准备时间，停止按钮不能代替硬件断电。</p>
+  </section>
+</main>
+<script src="/face.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+</script>
+<script src="/dialogue.js"></script>
+<script>
+const marks = {
+  wave:'M1 9Q4 3 7 9T13 9T19 9T25 9M1 16Q4 10 7 16T13 16T19 16T25 16',
+  ripple:'M2 17Q6 2 10 12T18 12L22 5M17 6L22 5L22 10',
+  queen:'M3 6L7 10L12 4L17 10L21 6L18 17H6ZM7 20H17',
+  cannon:'M3 15L10 13L19 5L22 10L11 14M3 15L5 19L10 13M12 15L18 21',
+  throne:'M12 20L4 12Q-1 4 8 4L12 7L16 4Q25 4 20 12ZM13 7L10 11H14L11 16',
+  tao:'M12 2V22M4 6H20M5 6L1 14Q5 18 9 14ZM19 6L15 14Q19 18 23 14ZM8 22H16',
+  court:'M2 9L12 3L22 9ZM5 12V18M12 12V18M19 12V18M3 21H21',
+  screen:'M3 4h18v13H3zM8 21h8m-4-4v4',
+  robot:'M12 7V3m-2 0h4M6 7h12q3 0 3 3v7q0 3-3 3H6q-3 0-3-3v-7q0-3 3-3ZM8 12v2m8-2v2m-6 2h4',
+  hello:'M7 12V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-13 4l-3-5a1.6 1.6 0 0 1 2-2l3 3m6-1q-3 0-4 3',
+  left:'M21 12H3l7-7M3 12l7 7',
+  right:'M3 12h18l-7-7m7 7-7 7',
+  yes:'M4 12l5 5L20 6',
+  no:'M6 6l12 12M18 6 6 18',
+  giggle:'M2 9q10 4 20 0C18 24 6 24 2 9ZM6 5l2 1m10-1-2 1M7 16q5-4 10 0',
+  sleepy:'M19 15A8 8 0 0 1 9 4a9 9 0 1 0 10 11Zm-5-11h6l-6 6h6',
+  surprise:'M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Zm7 1v4m-2-2h4',
+  brow:'M2 9q4-4 8-3m4 4q4-1 8 1M7 13v1m10 0v1M8 18q4 3 8 0',
+  curious:'M4 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0ZM16 17l5 5M8 11q0-2 2-2',
+  question:'M5 18Q2 16 2 11a10 9 0 1 1 8 9l-6 2ZM9 9a3 3 0 1 1 5 2l-2 2m0 3v.1',
+  dice:'M7 3h10q4 0 4 4v10q0 4-4 4H7q-4 0-4-4V7q0-4 4-4ZM8 8v.5m8-.5v.5M12 12v.5M8 16v.5m8-.5v.5',
+  arrow:'M4 12h16l-5-5m5 5-5 5',
+  play:'M8 5v14l11-7Z'
+};
+function icon(name) {
+  const path = Object.hasOwn(marks, name) ? marks[name] : marks.surprise;
+  return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="'+(name==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>';
+}
+document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
+const colors = [['#ffe5b9','#aa5e19'],['#daeae0','#27634e'],['#e7e4ff','#6958a3'],['#dff1ce','#548027'],['#ffe0d4','#b75334'],['#ffebae','#98641c'],['#e6e3fb','#67599c'],['#fce0e4','#a6405d'],['#f5e8d8','#8e5a34'],['#dcedf7','#326882']];
+const home = {F:100,W:100,G:100,S:100,A:90,U:120,M:40,E:110,X:50,D:75,P:90};
+const scenes = new Map(), buttons = new Map();
+let live = false, strength = 100, info = null, healthy = false;
+let preview = null, own = null, stopping = false, unconfirmed = false;
+let round = 0, correct = 0, animation = 0, timer = 0, revision = 0;
+const progress = $('progress').firstElementChild;
+let ctx;
+const busy = () => !!(duet.listening || duet.next || preview || own || stopping || info?.busy || unconfirmed);
+const notice = (text, warn=false) => {
+  $('notice').textContent = text;
+  $('notice').classList.toggle('warn',warn);
+};
+function controls() {
+  const locked = busy();
+  document.body.dataset.live = live;
+  $('sound').disabled=locked;
+  cueView();
+  $('audioHint').textContent=$('sound').value==='mute'?'动作静音，开麦接戏仍会收音':live ?
+    (info?.voiceReady?'原声和语音都由 Q1 播放，S13 跟随声音开合':'Q1 播放影视原声和备用配音，SDK 语音暂时离线') :
+    '预览只看动作和字幕，切到实机后由 Q1 播放声音';
+  $('tag').textContent = info?.busy && !own ? '实机占用 · 未同步' : live ? '实机 · 目标示意' : '离线预览';
+  $('hint').textContent = live ? '实机已启用 · 请留出动作空间，点选后执行，按 Esc 停止。' : '点击一次播放一段预览，不发送实机动作。';
+  $('real').disabled = locked || !healthy || !info?.ready || !scenes.size;
+  $('offline').disabled = locked;
+  for (const [key,value] of [['offline',!live],['real',live],['soft',strength===75],['full',strength===100]]) {
+    $(key).setAttribute('aria-pressed',value);
+  }
+  const block = locked || (info?.castState && info.castState!=='off') || (live && (!healthy || !info?.ready));
+  $('soft').disabled = $('full').disabled = locked;
+  for (const [id,b] of buttons) {
+    b.disabled = block;
+    const current = preview || own;
+    b.classList.toggle('active',!!current && !current.game && current.scene.id === id);
+  }
+  $('ask').disabled = block || !scenes.has('yes') || !scenes.has('no');
+  $('left').disabled = $('right').disabled = block || !scenes.has('left') || !scenes.has('right');
+  $('alarm').hidden = !unconfirmed;
+  $('alarm').textContent = unconfirmed ? '实机停止未确认！请检查设备，必要时立即断电。' : '';
+}
+function ready() {
+  if (!scenes.size) return;
+  if (!healthy) notice('剧场服务未连接，当前只能预览。', true);
+  else if (!info.ready) notice('实机链接未配置，当前只能预览。');
+  else notice(live ? '实机模式已启用，点选时连接。' : '预览就绪 · 实机链接已配置');
+}
+function mode(real) {
+  if (busy() || live === real) return;
+  if (real && (!healthy || !info?.ready)) return;
+  live = real;
+  resetView();
+  ready(); controls();
+}
+$('sound').onchange=controls;
+$('offline').onclick = () => mode(false);
+$('real').onclick = () => mode(true);
+$('soft').onclick = () => { if (!busy()) {strength=75; controls()} };
+$('full').onclick = () => { if (!busy()) {strength=100; controls()} };
+function load(items) {
+  const ordered=['wave','ripple',...items.map(x=>x.id).filter(x=>!['wave','ripple'].includes(x))];
+  for (const [i,id] of ordered.entries()) {
+    const scene=items.find(x=>x.id===id);
+    const group={wave:['眉毛绝活','看眉头和眉尾如何换向'],queen:['和小熊搭戏','先念右边的台词，再点这一行让小熊接戏'],brow:['日常小剧场','点选表情，或玩一轮问答']}[scene.id];
+    if(group){
+      const h=document.createElement('h3');
+      h.textContent=group[0];
+      const sub=document.createElement('small');sub.textContent=group[1];
+      h.append(sub);$('list').append(h);
+    }
+    const b=document.createElement('button'), [bg,ink]=colors[i%colors.length];
+    scene.duration = scene.frames.reduce((t,f) => t + f.ms + f.hold,0);
+    scenes.set(scene.id,scene);
+    if(scene.role)continue;
+    buttons.set(scene.id,b);
+    b.className = 'scene';
+    b.innerHTML = '<span class="patch" style="background:'+bg+';color:'+ink+'">'+icon(scene.id)+'</span><span><strong></strong><small></small></span><span class="play">'+icon('play')+'</span>';
+    b.querySelector('strong').textContent=scene.name;
+    b.querySelector('small').textContent=(scene.duration/1000).toFixed(1)+' 秒';
+    const words=b.children[1];
+    if(scene.source && scene.source!=='眉毛绝活'){
+      b.classList.add('drama');
+      const box=document.createElement('span');box.className='words';
+      words.before(box);box.append(words);
+      const prompt=document.createElement('span');prompt.className='prompt';
+      const who=document.createElement('em');who.textContent='你先说';
+      prompt.append(who,scene.cue);box.append(prompt);
+      words.lastChild.textContent='《'+scene.source+'》 · '+words.lastChild.textContent;
+    }
+    b.title=scene.description+' 「'+scene.line+'」';
+    b.onclick=()=>start(scene.id);
+    $('list').append(b);
+  }
+  $('count').textContent = buttons.size+' 段 + 2 出接戏';
+  controls();
+}
+function resetView() {
+  cancelAnimationFrame(animation);
+  drawBear($('face'), home);
+  progress.style.transform = 'scaleX(0)';
+  $('phase').textContent = '';
+  $('subtitle').textContent='';
+  $('caption').textContent = '今天想看什么表情？';
+  $('detail').textContent = '选一段表演，或和毛眉齐玩一局。';
+}
+function jobFor(scene, game, amount) {
+  let pose=home, t=0;
+  const frames=scene.frames.map(({ms,hold,targets})=>{
+    const next=Object.keys(targets).length ? {...pose} : home;
+    for (const [c,v] of Object.entries(targets)) {
+      const delta=(v-home[c])*amount;
+      next[c]=home[c]+Math.sign(delta)*Math.floor((Math.abs(delta)+50)/100);
+    }
+    const frame={from:pose,to:next,start:t,ms,end:t+ms+hold};
+    t=frame.end; pose=next;
+    return frame;
+  });
+  return {scene,frames,game,step:-1,started:performance.now()};
+}
+function introduce(job) {
+  resetView();
+  const stage=document.querySelector('.stage');
+  if (!job.scene.role && stage.getBoundingClientRect().top<50) stage.scrollIntoView({block:'start'});
+  const {scene,game}=job;
+  if(!game) $('subtitle').textContent='「'+scene.line+'」';
+  $('caption').textContent = !game ? scene.name : game==='ask' ? '让我想想…' : '我要往哪儿看呢？';
+  $('detail').textContent = !game ? scene.description : game==='ask' ? '点头是好，摇头是不要。' : '你猜了'+(game==='left'?'左':'右')+'边，仔细看我的耳朵。';
+  if (game==='ask') $('askText').textContent='小熊正在想答案…';
+  else if (game) $('guessText').textContent='注意看小熊往哪边转头。';
+}
+function result(job,success) {
+  afterCue(job,success);
+  const {scene,game}=job;
+  if (game==='ask') $('askText').textContent=success ? '小熊说「'+scene.name+'」' : '这次没有回答，再问一次吧。';
+  else if (game) {
+    if (success) {
+      const hit=game===scene.id;
+      round++; if (hit) correct++;
+      $('score').textContent='猜中 '+correct+' / '+round;
+      $('guessText').textContent=(hit?'猜对啦！':'差一点！')+'小熊看向了'+(scene.id==='left'?'左':'右')+'边。';
+    } else $('guessText').textContent='这一局没完成，不计分。';
+  }
+  if (success) {
+    $('caption').textContent=scene.name;
+    $('detail').textContent=scene.description;
+    $('phase').textContent='已完成';
+    progress.style.transform='scaleX(1)';
+    drawBear($('face'),home);
+  } else resetView();
+}
+function render(job,index,time) {
+  const f=job.frames[index];
+  if (!f) return;
+  const x=Math.min(1,Math.max(0,time/f.ms)), pose={};
+  const ease=x*x*(3-2*x);
+  for (const k of Object.keys(home)) pose[k]=f.from[k]+(f.to[k]-f.from[k])*ease;
+  if(job===own && Number.isInteger(info?.mouth))pose.M=info.mouth;
+  if(pose.M>40){pose.A=Math.min(job===own?90-42*strength/100:72,pose.A);pose.U=Math.max(job===own?120+39*strength/100:138,pose.U)}
+  drawBear($('face'),pose);
+  progress.style.transform='scaleX('+Math.min(f.start+time,f.end)/job.scene.duration+')';
+  if(job.scene.subs){
+    const line=job.scene.subs.filter(([ms])=>ms<=f.start+time).at(-1)?.[1]||'';
+    if($('subtitle').textContent!==line)$('subtitle').textContent=line;
+    if(duet.performing)$('cueLine').textContent=line;
+  }
+  const phase=(index+1)+' / '+job.frames.length;
+  if ($('phase').textContent!==phase) $('phase').textContent=phase;
+}
+function previewFrame(now) {
+  const j=preview;
+  if (!j) return;
+  const time=now-j.started;
+  const index=j.frames.findIndex(f=>time<f.end);
+  if (index===-1) {
+    preview=null; result(j,true); controls(); ready(); return;
+  }
+  render(j,index,time-j.frames[index].start);
+  animation=requestAnimationFrame(previewFrame);
+}
+function mirror(j,index,elapsed=0) {
+  if (index<0 || index===j.step || !j.frames[index]) return;
+  j.step=index;
+  cancelAnimationFrame(animation);
+  const start=performance.now()-(elapsed||0), f=j.frames[index];
+  const tick=now=>{
+    if (own!==j || stopping) return;
+    render(j,index,now-start);
+    if (now-start<f.end-f.start) animation=requestAnimationFrame(tick);
+  };
+  animation=requestAnimationFrame(tick);
+}
+const postOptions = payload => ({
+  method:'POST', headers:{'X-Bear':'1','Content-Type':'application/json'}, body:JSON.stringify(payload)
+});
+async function api(path, payload, timeout=2400) {
+  const controller=new AbortController();
+  const limit=setTimeout(()=>controller.abort(),timeout);
+  try {
+    const r=await fetch(path,{...(payload ? postOptions(payload) : {}),cache:'no-store',signal:controller.signal});
+    const data=await r.json();
+    if (!r.ok && !data.error) throw Error('服务无响应');
+    return data;
+  } finally { clearTimeout(limit) }
+}
+function pollSoon(delay=0) {
+  clearTimeout(timer);
+  timer=setTimeout(poll,delay);
+}
+async function poll() {
+  const version=revision;
+  try {
+    const s=await api('/status');
+    if (version!==revision) return;
+    if (typeof s.busy!=='boolean') throw Error();
+    if(s.unreachable)throw Error();
+    const changed= !healthy || info?.ready!==s.ready || info?.busy!==s.busy;
+    info=s; healthy=true;
+    if (own && own.run!=null && !stopping) {
+      if (!s.busy || s.run!==own.run) {
+        const success=s.run===own.run && s.success===true && !s.busy;
+        cancelAnimationFrame(animation);
+        result(own,success);
+        own=null;
+        if (!success) live=false;
+        if(success && s.voice==='配音未发出') notice('动作已完成，Q1 配音未发出，请检查语音服务。',true);
+        else notice(s.message || (success?'实机表演完成':'表演中止，请检查设备。'), !success);
+      } else {
+        mirror(own,s.step,s.stepMs);
+        notice(own.game && s.step>=0 ? '实机正在表演…' : (s.message || '实机准备中…')+(s.voice?.startsWith('Q1')?' · '+s.voice:''));
+      }
+    } else if (!own && !stopping && !unconfirmed && changed) {
+      if (s.busy) {
+        if (preview) {result(preview,false); preview=null}
+        notice('另一个页面正在控制实机。需要中止时可按停止。', true);
+      } else if (!preview) {
+        if (!s.ready) live=false;
+        ready();
+      }
+    }
+    if (!s.ready && !s.busy && s.run>0 && !s.success) {
+      unconfirmed=true; live=false;
+      notice(s.message || '停止未确认，请检查设备。',true);
+    }
+  } catch {
+    if (version!==revision) return;
+    healthy=false; live=false;
+    if ((own || duet.token) && !stopping) {stopNow('状态连接中断。'); return}
+    if (!preview && !unconfirmed && !stopping && scenes.size) ready();
+  }
+  if (version===revision) {
+    controls();
+    pollSoon(own || info?.busy ? 130 : 1100);
+  }
+}
+async function start(id,game='') {
+  const scene=scenes.get(id);
+  if (busy() || !scene || (live && (!healthy || !info?.ready))) return;
+  const job=jobFor(scene,game,strength);
+  job.audio=live && $('sound').value!=='mute'?'robot':'mute';
+  introduce(job);
+  job.started=performance.now();
+  if (!live) {
+    preview=job;
+    notice('离线播放中 · '+strength+'%');
+    controls(); animation=requestAnimationFrame(previewFrame); return;
+  }
+  revision++; clearTimeout(timer);
+  own=job; controls(); notice('正在请求实机表演…');
+  try {
+    const response=await api('/play',{id,strength,sound:job.audio==='robot',token:scene.role?duet.token:null});
+    if (own!==job || stopping) return;
+    if (!response.ok && response.error) {
+      own=null; live=false;
+      result(job,false); notice(response.error,true);
+    } else if (response.ok && Number.isInteger(response.run)) {
+      job.run=response.run;
+      notice('实机准备中…');
+    } else throw Error();
+    controls(); pollSoon();
+  } catch {
+    if (own===job && !stopping) stopNow('启动回执未收到。');
+  }
+}
+async function stopNow(reason='') {
+  if (stopping) return;
+  const reserved=duet.token;
+  endDuet('已停止。再次开麦可从当前句继续。',false,false);
+  if (preview) {result(preview,false); preview=null}
+  if (!reserved && !own && !info?.busy && !unconfirmed && !live) {
+    resetView(); controls(); notice('预览已停止。'); return;
+  }
+  revision++; clearTimeout(timer); cancelAnimationFrame(animation);
+  stopping=true; controls(); notice('正在请求实机停止…',true);
+  try {
+    const r=await api('/stop',{},5500);
+    if (!r.ok) throw Error();
+    unconfirmed=false;
+    notice(reason+'已发送停止请求，请确认小熊停下。', !!reason);
+  } catch {
+    unconfirmed=true;
+    notice('停止未确认，请立即检查设备。',true);
+  } finally {
+    if (own) result(own,false);
+    own=null; stopping=false; live=false;
+    resetView(); controls(); pollSoon();
+  }
+}
+$('stop').onclick=()=>stopNow();
+window.addEventListener('keydown',e=>{if (e.key==='Escape' && !e.repeat) stopNow()});
+window.addEventListener('pagehide',()=>{
+  const reserved=duet.token;endDuet('已退出收音。',false,false);
+  if (own || reserved) fetch('/stop',{...postOptions({}),keepalive:true}).catch(()=>{});
+  live=false;
+});
+window.addEventListener('pageshow',e=>{ if (e.persisted) {live=false; controls(); pollSoon()} });
+$('ask').onclick=()=>start(Math.random()<.5?'yes':'no','ask');
+for (const guess of ['left','right']) $(guess).onclick=()=>start(Math.random()<.5?'left':'right',guess);
+resetView(); controls();
+api('/scenes.json').then(load).catch(()=>notice('表演单加载失败，请检查本地服务后刷新。',true)).finally(()=>pollSoon());
+</script>
+</body>
+</html>
