@@ -1,0 +1,203 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<title>毛眉齐 · 镜像排练室</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#213c34;background:#f5f3ed;font:15px/1.5 "PingFang SC",sans-serif}header{background:#fffdf9;border-bottom:1px solid #dfdfd5}.wrap{width:min(1260px,94vw);margin:auto}.bar,.row,.group{display:flex;align-items:center;gap:12px}.bar{height:76px}.bar strong{font-size:21px;letter-spacing:.05em}.bar svg{width:43px}.bar .sub{font-size:15px}.sub{color:#65766d;font-size:13px}.grow{flex:1}button,input{font:inherit}button{background:#fffdf8;padding:11px 19px;border:1px solid #ccdad1;color:#1d493b;border-radius:12px;font-weight:650;cursor:pointer}button:hover:not(:disabled){filter:brightness(.93)}button:disabled{opacity:.45;cursor:default}button.primary{background:#10604e;color:white;border-color:transparent}#stop{background:#b3362d;color:white;border:0}kbd{font:12px Menlo;opacity:.9}.status{color:#315c49;background:#edf1e9;border-radius:18px;font-size:13px;padding:7px 14px}.status.live{background:#ffdeb8;color:#813700}.main{display:grid;grid-template-columns:minmax(360px,1.27fr) minmax(440px,1fr);gap:22px;padding:23px 0}
+.screen{border-radius:23px;background:#132c27;position:relative;overflow:hidden;display:flex;flex-direction:column;color:#fffdf6;min-height:520px}.stage{position:relative;flex:1;min-height:450px;display:grid;place-items:center;background:radial-gradient(ellipse at center,#294c44,#102621)}
+#preview{position:absolute;height:100%;width:100%;object-fit:contain}
+#empty{text-align:center;padding:14px}#empty svg{max-width:225px;width:60%}h1{font:700 clamp(26px,2.4vw,38px) "Songti SC",serif;letter-spacing:.06em;margin:14px 0 12px}
+#empty p{color:#c7d6ca;margin:7px 0 22px}#empty button{background:#ffda91;border:0;color:#273a30;padding:13px 32px}
+.strip{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;gap:8px;font-size:13px}.strip b{color:#fcd89c;font-weight:600}.strip span{color:#c4d2c8}.t{font:12px Menlo}
+#steps{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:#122c28eb;color:white;max-width:94%;width:max-content;text-align:center;padding:8px 15px;border-radius:16px;font-size:14px}
+.panel{display:grid;gap:14px}.card{background:#fffefa;border-radius:19px;padding:18px 21px;border:1px solid #e0e1d6}.row{justify-content:space-between}h2{font-size:17px;margin:0}.setup p{font-size:14px;color:#506259;margin:9px 0 15px}.setup button{flex:1;padding:11px 5px}#progress{background:#e8ebe2;height:4px;margin-top:14px;border-radius:6px;overflow:hidden}#progress i{background:#d78632;display:block;width:0;height:100%}
+.lamps{display:flex;gap:7px}.lamps span{background:#f2f0e9;color:#657168;padding:4px 11px;border-radius:10px;font-size:12px}.lamps .yes{background:#ffdf96;color:#5c390a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 24px;margin:18px 0 14px}.track{position:relative;height:6px;border-radius:5px;background:#e7ece5;margin-top:5px}.track b{height:100%;display:block;background:#3e9074;border-radius:5px}.track i{height:12px;width:3px;background:#e28329;position:absolute;top:-3px;border-radius:3px}.meta{display:flex;justify-content:space-between;align-items:center;font-size:13px}.meta em{font:11px Menlo;color:#718378;margin:0 5px}.meta output{font:600 13px Menlo}.meter:last-child{grid-column:1/-1}
+.opts{display:flex;gap:15px;flex-wrap:wrap;align-items:center;margin-top:11px;font-size:14px}.opts label{display:flex;gap:5px;align-items:center}input{accent-color:#15735d}#gain{width:100%;min-width:80px}#err{color:#992f23;font-size:14px;line-height:1.65;margin-top:8px}.help{font-size:13px;color:#596c62;line-height:1.8;margin:12px 0 0}.strip button{background:none;border:1px solid #537268;color:white;padding:6px 13px;font-size:13px}footer{color:#65766d;font-size:13px;padding-bottom:20px}.corner{color:#f0b559}.divider{width:1px;height:22px;background:#ddd}
+@media(min-width:1100px){.stage{min-height:min(63vh,695px)}}
+@media(max-width:900px){.main{grid-template-columns:1fr}.screen{min-height:auto}.stage{min-height:0;aspect-ratio:1}.bar .sub,.divider{display:none}.wrap{max-width:690px}.bar{gap:7px}.bar strong{font-size:18px}.status{font-size:12px;padding:6px 9px}#stop{padding:10px}.main{padding-top:12px;gap:12px}}
+@media(max-width:530px){.bar kbd,.bar svg,.t{display:none}.card{padding:14px}.strip{font-size:12px}.bar{height:62px}#empty svg{width:40%}#steps{font-size:12px}.grid{gap:10px 15px}.meta em{font-size:10px}}
+#mode{display:flex;padding:4px;border-radius:12px;background:#ecefe8;gap:3px;margin-top:12px}#mode button{font-size:14px;background:transparent;border:0;padding:8px}#mode [aria-pressed=true]{background:#195847;color:#fff}#armPanel{margin-top:12px;font-size:13px}#armPanel span{font:12px Menlo}#armPanel .row{margin:6px 0}#armPanel .track{height:5px;margin-bottom:8px}#armPanel small{color:#80612c}
+.planes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.plane{min-width:0;background:#f3f4ee;border-radius:12px;padding:9px 12px}.plane strong{font-weight:600}.plane output{font-size:12px;color:#375b50}.axis{display:grid;grid-template-columns:2.2em 1fr 3.3em;gap:4px;align-items:center;font-size:12px;color:#506259}.axis output{text-align:right;font-variant-numeric:tabular-nums}#armPanel .axis .track{margin:0}.axis:nth-child(2) b{background:#4885ac}.axis:nth-child(3) b{background:#d59128}.axis:nth-child(5) b{background:#88609b}.plane .row{gap:3px;flex-wrap:wrap}#waistNote:not([hidden]){display:block;margin:8px 0}
+.wrap{width:min(1520px,96vw)}
+@media(min-width:961px){.main{grid-template-columns:minmax(0,1fr) clamp(440px,34vw,510px);align-items:start}.screen{position:sticky;top:10px}}
+.stage{min-height:0;aspect-ratio:16/9;flex:none}.screen{min-height:0}
+#view{background:#24473f;color:white;border:1px solid #54746a;border-radius:9px;padding:6px;font:inherit;max-width:100%}
+.strip{padding:11px 15px;flex-wrap:wrap}.strip .t{margin-left:auto}
+.legend{display:flex;gap:8px 17px;flex-wrap:wrap;justify-content:center;color:#f2f8f6;background:#0f2420;padding:10px;font-size:13px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+[hidden]{display:none!important}.armopts{display:flex;gap:10px;flex-wrap:wrap;margin-top:7px}
+#empty svg{height:clamp(72px,11vw,160px)}#empty{max-height:100%}
+@media(max-width:600px){#empty svg{display:none}#empty h1{font-size:22px;margin:4px 0}#empty p{font-size:13px;margin-bottom:10px}.strip{padding:9px}.legend{font-size:11px;gap:7px}.stage{min-height:168px}}
+ .mapping{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:9px 0;padding:9px 10px;border-radius:10px;background:#eaf3ef;color:#175445;font-size:13px}
+.mapping label{font-weight:700}.mapping span{font-size:12px}
+#trunk{display:grid;grid-template-columns:auto 1fr 1fr 1fr;font-size:12px;gap:3px;text-align:right;font-variant-numeric:tabular-nums;margin-top:7px}
+#trunk span:nth-child(4n+1){text-align:left}#trunk span:nth-child(4n){color:#18715b;font-weight:650}
+#trunk span:nth-child(-n+4){color:#667871;font-size:11px}
+</style>
+<header><div class="wrap bar"><svg viewBox="0 0 48 48"><rect width="48" height="48" fill="#155447" rx="14"/><g fill="#ffdc9b"><circle cx="12" cy="13" r="6"/><circle cx="36" cy="13" r="6"/><ellipse cx="24" cy="25" rx="16" ry="14"/></g><path stroke="#392718" stroke-linecap="round" stroke-width="3" d="m14 20 6-2m8 1 6 2m-17 4v1m14-1v1m-9 4h4"/></svg>
+<strong>毛眉齐</strong><span class="divider"></span><span class="sub">镜像排练室</span><div class="grow"></div><span class="status" id="status">未连接</span><button id="stop">■ 停止 <kbd>Esc</kbd></button></div></header>
+<main class="wrap main">
+<section class="screen"><div class="strip"><b>●　FaceTime</b><select id="view" aria-label="相机取景"><option value="wide">宽屏 16∶9</option><option value="balanced">均衡 4∶3</option><option value="square">全高 1∶1</option></select><span class="t" id="metrics">LOCAL　/　MAC</span></div>
+<div class="stage"><img id="preview" hidden alt="镜像预览"><div id="empty">
+<svg viewBox="0 0 230 154" fill="none" stroke="#ffda91" stroke-linecap="round" stroke-width="3"><path d="M15 50V30h21m158 0h21v20M15 110v20h21m158 0h21v-20" opacity=".6"/><path d="M75 58C75 1 155 1 155 58v25c0 21-25 43-40 43S75 104 75 83Zm15 81q25 12 50 0"/><path stroke-width="5" d="M88 59q8-8 17-5m20 9 16-4M97 71v2m35-2v2M103 94q15 13 26 0"/><path d="M43 90 30 58q-1-9 6-4l13 20 6-29q4-7 8 0l-6 39m-15-1q23-8 16 4l-9 6m-8-4q-12 3 2 21l12 1q12-6 10-21M187 90l13-32q1-9-6-4l-13 20-6-29q-4-7-8 0l6 39m15-1q-23-8-16 4l9 6m8-4q12 3-2 21l-12 1q-12-6-10-21"/></svg>
+<h1>你挑眉，它接戏</h1><p>露出整张脸和双臂，在胸前比 V 也能控制熊耳</p>
+<button id="start">打开相机预览</button></div><div id="steps" hidden></div></div>
+<div class="legend" id="legend" hidden></div>
+<div class="strip"><span id="line">未启用相机</span><button id="close" disabled>关闭相机</button></div></section>
+<div class="panel">
+<section class="card setup"><div class="row"><h2>跟随控制</h2><div class="lamps"><span id="left">左手 V</span><span id="right">右手 V</span></div></div>
+<div id="mode" role="group" aria-label="跟随模式"><button id="ears" aria-pressed="true">兔耳朵模式</button><button id="arms" aria-pressed="false">上肢模式</button></div>
+<div class="mapping"><label><input type="checkbox" id="mirror" checked>动作镜像</label><span id="mapText">你举右手 → 熊举左手</span></div>
+<div id="armPanel" hidden>
+<div class="row"><b>小熊双臂目标</b><small id="armStatus">等待双臂入镜</small></div>
+<div id="planes" class="planes"></div>
+<div class="armopts"><label><input type="checkbox" id="waist"> 腰部跟随</label><label><input type="checkbox" id="high"> 大幅举手</label></div><div id="trunk"></div>
+<small id="highNote" hidden>敬礼会屈肘内收。新轨迹待实机验证，先确认双臂和头壳周围留空。</small>
+<small id="waistNote" hidden>以自然位为零。回读来自实机关节，破折号表示暂无数据。</small><small>启动前请确认小熊站稳、双臂周围留空，现场有人可随时急停。</small></div>
+<p id="hint">先开相机，再平视镜头、闭嘴放松，校准自然表情。</p>
+<div class="group"><button id="cal" disabled>校准自然位</button><button class="primary" id="live" disabled>开始实机跟随</button></div>
+<p class="help" id="wakeTip">日常唤醒说话时会自动做口型。实机动捕期间暂停，回正并断开后恢复。</p><div id="progress"><i></i></div><div id="err" role="alert"></div></section>
+<section class="card"><div class="row"><h2>头部 11 路</h2><span class="sub">小熊自身左右</span></div><div class="grid" id="meters"></div>
+<div class="sub">绿色为目标，<b class="corner">橙线</b>和第二个数字为已发送角度，无机械位置反馈。</div></section>
+<section class="card"><div class="row"><h2>眉毛和嘴角灵敏度</h2><b id="power">3.5 ×</b></div>
+<input aria-label="眉毛和嘴角灵敏度" style="width:100%" type="range" id="expression" min="10" max="50" value="35" step="1">
+<div class="sub">轻挑眉、微笑就能放大表情。自然位有抖动时往左调。</div></section>
+<section class="card"><div class="row"><h2>表演幅度</h2><b id="ratio">1.00 ×</b></div>
+<div class="row"><input aria-label="表演幅度" id="gain" type="range" min="55" max="145" value="100" step="5"></div>
+<div class="opts"><label><input type="checkbox" id="neck" checked>点头与摇头</label><span id="angles" class="sub"></span></div>
+<p class="help" id="direction"></p><p class="help" id="earHelp">在画面内亮出 V，收拢或弯曲食指和中指折耳。百分比表示两指张开程度。手掌朝镜头，露出指尖。松开 V 后耳朵复位。</p></section>
+</div></main>
+<footer class="wrap">只在本机识别，不保存画面。实机跟随前请确认头颈周围留空、有人看护。离开页面会停止控制。紧急情况请现场断电。</footer>
+<script>
+const key='__KEY__',tab=crypto.randomUUID(),$=s=>document.getElementById(s);
+const colors=[['#24a1ff','#a751d3'],['#ffa119','#f7426c']];
+$('legend').innerHTML=colors.flat().map((c,i)=>'<span><i style="background:'+c+'"></i>你的'+(i<2?'左':'右')+'臂'+(i%2?'侧举':'前抬')+'</span>').join('');
+const channels={F:['左眉内','S6',68,132],W:['右眉内','S23',68,132],G:['左眉外','S7',46,154],S:['右眉外','S19',46,154],A:['左嘴角','S1',44,119],U:['右嘴角','S21',89,160],E:['左耳','S5',60,110],X:['右耳','S24',50,100],D:['俯仰','S4',67,84],P:['偏航','S16',73,107],M:['张嘴','S13',40,160]};
+$('meters').innerHTML=Object.entries(channels).map(([k,[name,id]])=>'<div class="meter" id="ch'+k+'"><div class="meta"><span>'+name+'<em>'+id+'</em></span><output>–</output></div><div class="track"><b></b><i hidden></i></div></div>').join('');
+$('planes').innerHTML=['L','R'].map((k,i)=>'<div class="plane"><div class="row"><strong>'+(i?'右臂':'左臂')+'</strong><output id="plane'+k+'">等待入镜</output></div>'+['前抬','侧举','屈肘','折耳','肩旋'].map((name,j)=>'<div class="axis">'+name+'<div class="track"><b id="fill'+k+j+'"></b></div><output id="val'+k+j+'">—</output></div>').join('')+'</div>').join('');
+function gesture(a,q,plane){
+ if(!a||q==='lost')return '等待入镜';
+ if(q==='held')return '保持';
+ if(q==='elbow')return '遮腕';
+ return ({front:'前抬',side:'侧举',diagonal:'斜前抬',bend:'屈肘',rest:'放松'})[plane]||'放松';
+}
+let renewing=false,state={},busy=false,lastFrame=0,img='',dirty=false,loading=false;
+function show(s){
+ state=s;
+ $('wakeTip').textContent=s.active?'实机动捕占用头部，日常唤醒口型已暂停。点「回正并断开」可恢复。':'日常唤醒说话时会自动做口型。实机动捕期间暂停，回正并断开后恢复。';
+ $('status').textContent=s.robot;$('status').classList.toggle('live',s.active);
+ $('line').textContent=s.line;$('start').disabled=s.worker;$('close').disabled=!s.opened;
+ $('start').textContent=s.worker?'准备中…':'打开相机预览';
+ $('empty').hidden=s.camera;$('preview').hidden=!s.camera;$('steps').hidden=!s.camera;
+ if(!s.camera && img){URL.revokeObjectURL(img);img='';$('preview').removeAttribute('src')}
+ $('metrics').textContent=s.camera?s.fps+' FPS　/　处理 '+s.latency+' ms':'LOCAL　/　MAC';
+ $('cal').disabled=!s.camera||s.active||s.calibrating;$('cal').textContent=s.calibrating?'校准中…':s.calibrated?'重设自然位':'校准自然位';
+ $('live').disabled=!s.ready&&!s.active;$('live').textContent=s.active?'回正并断开':'开始实机跟随';
+ $('progress').firstElementChild.style.width=s.progress+'%';
+ $('hint').textContent=s.active?'跟随时请保持单人入镜。按 Esc 立即停止。':s.ready?'校准完成。先观察下方目标角度，检查四周后再启动实机。':s.calibrating?'放松眉毛，平视镜头，合上嘴巴，保持约一秒。':'先开相机，再平视镜头、闭嘴放松，校准自然表情。';
+ $('steps').textContent=!s.face?s.line:s.calibrating?'保持自然表情　'+s.progress+'%':!s.calibrated?'请校准自然位':s.active?s.robot:'预览中 · 小熊未动';
+ const upper=s.mode==='arms';
+ $('view').value=s.view;$('view').disabled=s.active||s.calibrating;
+ $('preview').parentNode.style.aspectRatio=({wide:'16/9',balanced:'880/664',square:'1/1'})[s.view];
+ $('legend').hidden=!upper;
+ $('high').disabled=s.active||s.calibrating;$('high').checked=s.high;$('highNote').hidden=!s.high;
+ if(s.camera&&!loading)frames();
+ for(const m of ['ears','arms']){$(m).disabled=s.active||s.calibrating;$(m).setAttribute('aria-pressed',String(m===s.mode))}
+ $('mapText').textContent=(upper?(s.cfg.mirror?'你举右手 → 熊举左手':'同侧 · 你举右手 → 熊举右手'):(s.cfg.mirror?'你的右手 → 熊左耳':'同侧 · 你的右手 → 熊右耳'))+(s.active?' · 断开后可切换':'');
+ $('earHelp').hidden=upper;$('armPanel').hidden=!upper;
+ if(upper){
+  $('waistNote').hidden=!s.waist;$('waist').checked=s.waist;$('waist').disabled=s.active||s.calibrating;
+  const deg=(row,i)=>row?.[i]==null?'—':(row[i]*57.296).toFixed(1)+'°';
+  $('trunk').hidden=!s.waist;
+  if(s.waist){
+   const cells=['腰部','人体','熊目标','熊回读'];
+   for(const i of [1,0])cells.push(i?'转体':'侧倾',deg(s.turn,i),deg(s.calibrated?s.trunk:null,i),deg(s.feedback,i));
+   const box=$('trunk');
+   if(!box.children.length)for(const c of cells)box.append(document.createElement('span'));
+   cells.forEach((c,i)=>{if(box.children[i].textContent!==c)box.children[i].textContent=c});
+  }
+  const quality=s.displayQuality||s.quality;
+  const full=quality.every(q=>q==='full');
+  $('armStatus').textContent=s.active?(s.armstate||s.robot):full?'双臂已跟踪':s.arms?'局部跟踪':'等待双臂入镜';
+  for(const [i,k] of ['L','R'].entries()){
+   const src=s.cfg.mirror?1-i:i,a=s.arms?.[src],q=quality[src];
+   const raised=s.raised?.[src]&&q==='full';
+   $('plane'+k).textContent=q==='full'&&s.low?.[src]>.5?'腰前收臂':raised?(s.high?(s.inside?.[src]>.55?'敬礼内收':'高举'):'手腕过肩'):gesture(a,q,s.planes?.[src]);
+   for(let j=0;j<2;j++)$('fill'+k+j).style.background=colors[src][j];
+   const fold=i?s.pose.X-50:110-s.pose.E;
+   const values=a?[...[0,1,3].map(j=>Math.abs(s.joints[i*4+j])*57.296),fold,(i?-1:1)*s.joints[i*4+2]*57.296]:[0,0,0,0,0];
+   values.forEach((v,j)=>{
+    const show=j===3?s.calibrated:!!a&&q!=='lost';
+    $('val'+k+j).textContent=show?(j===4&&Math.round(v)!==0?(v<0?'内':'外'):'')+Math.abs(Math.round(v))+'°':'—';
+    $('fill'+k+j).style.width=(show?Math.min(100,Math.abs(v)*100/(s.high?[69,61,69,50,36]:[42,36,46,50,16])[j]):0)+'%';
+   })
+  }
+  if(s.camera&&s.calibrated&&!s.calibrating&&!full)$('steps').textContent=quality.includes('elbow')&&!s.high&&!s.low?.some(x=>x>0)?'手腕遮挡 · 屈肘保持':quality.includes('full')?'遮挡侧保持 · 另一侧跟随':'姿态保持 · 入镜后自动继续';
+  if(s.camera&&s.calibrated&&s.bodyOnly)$('steps').textContent='脸部遮挡 · 头部保持，上肢继续跟随';
+  if(s.camera&&!s.calibrated&&!s.calibrating)$('steps').textContent='放下双臂，平视镜头 · 自动记录自然位';
+  if(s.camera&&s.calibrating&&s.auto)$('steps').textContent='记录自然位　'+s.progress+'%';
+  if(s.camera&&s.calibrated&&!s.active&&!s.armstate&&s.face&&full)$('steps').textContent='自然位已记录 · 仅预览';
+  if(s.line.includes('多人')||s.line.includes('突变')||s.line.includes('已暂停'))$('steps').textContent=s.line;
+  if(s.camera&&!s.active&&s.face&&full&&!s.high&&s.raised?.some(Boolean))$('steps').textContent='已识别过肩 · 勾选「大幅举手」可扩大动作';
+  if(s.active)$('hint').textContent=s.robot==='实机跟随'?'自然位已记录。遮挡后自动续跟，按 Esc 停止。':'双臂放松，等待 Mac 就绪提示音。按 Esc 停止。';
+  else if(!s.camera)$('hint').textContent='先打开相机，稍向后站，露出脸、双肩、肘和手腕。';
+  else if(!s.ready&&!s.calibrating)$('hint').textContent=s.calibrated?'校准已保留。双臂自然下垂，露出双手后即可启动。':'正对镜头，双臂自然下垂、闭嘴约一秒，自动记录自然位。';
+  else if(s.ready)$('hint').textContent='双臂已就绪。双臂自然下垂，听到 Mac 提示音后开始动作。'
+ }
+ if(s.interruption){
+  $('hint').textContent=s.interruption;
+  if(s.camera)$('steps').textContent=s.interruption;
+ }
+ for(const [el,hand] of [['left','l'],['right','r']]){
+  if(upper){const q=(s.displayQuality||s.quality)[el==='left'?0:1];$(el).classList.toggle('yes',q==='full');$(el).textContent=(el==='left'?'左臂':'右臂')+(hand in s.ears?' V '+Math.round(s.ears[hand]*100)+'%':({full:' ✓',held:' 保持',elbow:' 遮腕',lost:' —'}[q]));continue}
+  const on=hand in s.ears;
+  $(el).classList.toggle('yes',on);
+  $(el).textContent=(el==='left'?'左手':'右手')+' V'+(on?' '+Math.round(s.ears[hand]*100)+'%':'');
+ }
+ for(const k of ['gain','mirror','neck','expression'])$(k).disabled=s.active;
+ if(!dirty){$('expression').value=Math.round(s.cfg.expression*10);$('gain').value=Math.round(s.cfg.gain*100);$('mirror').checked=s.cfg.mirror;$('neck').checked=s.cfg.neck}
+ $('power').textContent=($('expression').value/10).toFixed(1)+' ×';
+ $('ratio').textContent=($('gain').value/100).toFixed(2)+' ×';
+ $('angles').textContent=s.face&&s.calibrated&&s.cfg.neck?'转头 '+s.head[0]+'°　俯仰 '+s.head[1]+'°':'';
+ $('direction').textContent=$('mirror').checked?'你的右手控制小熊左耳。':'按身体同侧跟随，你的右手控制小熊右耳。';
+ if(upper)$('direction').textContent=($('mirror').checked?'镜像跟随，右手控制小熊左臂。':'按身体同侧跟随。')+'肩点固定蓝、橙区分本人左右。前抬和侧举持续换向才变色，斜抬混色。角度按小熊左右显示。胸前、身体两侧或头顶比 V 均可控耳，分开竖耳，收拢折耳。放手后恢复抬臂联动。';
+ for(const [k,[name,id,l,h]] of Object.entries(channels)){
+  let el=$('ch'+k),pct=v=>(v-l)/(h-l)*100+'%';
+  el.querySelector('output').textContent=s.pose[k]+'°'+(k in s.ack?' / '+s.ack[k]+'°':'');el.querySelector('b').style.width=pct(s.pose[k]);
+  let mark=el.querySelector('i');mark.hidden=!(k in s.ack);if(!mark.hidden)mark.style.left=pct(s.ack[k])
+ }
+}
+async function send(op,data,leave=false){
+ try{
+  const r=await fetch('/act',{method:'POST',headers:{'Content-Type':'application/json','X-Studio':key},body:JSON.stringify({tab,op,data}),keepalive:leave,signal:AbortSignal.timeout(1400)});
+  if(r.status===401){
+   if(!leave&&!renewing){renewing=true;location.reload()}
+   return
+  }
+  if(r.status===403){$('err').textContent='来源校验失败，请用 http://127.0.0.1:61311/ 直接打开。';return}
+  const s=await r.json();if(s.error){$('err').textContent=s.error;return}
+  if(!leave){$('err').textContent='';show(s)}
+ }catch(e){if(!leave){$('err').textContent='本地服务无响应，请检查终端。';$('status').textContent='连接中断'}}
+}
+async function frames(){
+ if(loading||!state.camera||document.hidden||renewing)return;
+ loading=true;let delay=50;
+ try{
+  let r=await fetch('/frame?after='+lastFrame,{headers:{'X-Studio':key},signal:AbortSignal.timeout(800)});
+  if(r.status===200&&state.camera){lastFrame=Number(r.headers.get('X-Frame'));let b=await r.blob(),old=img;delay=0;img=URL.createObjectURL(b);$('preview').src=img;if(old)URL.revokeObjectURL(old)}
+ }catch{}finally{loading=false;if(state.camera&&!document.hidden)setTimeout(frames,delay)}
+}
+$('high').onchange=()=>send('high',$('high').checked);
+$('view').onchange=()=>send('view',$('view').value);
+$('waist').onchange=()=>send('waist',$('waist').checked);
+for(const m of ['ears','arms'])$(m).onclick=()=>send('mode',m);
+for(const op of ['start','cal','stop','close'])$(op).onclick=()=>send(op);
+$('live').onclick=()=>send(state.active?'park':'live');
+$('expression').oninput=()=>{dirty=true;$('power').textContent=($('expression').value/10).toFixed(1)+' ×'};
+$('gain').oninput=()=>{dirty=true;$('ratio').textContent=($('gain').value/100).toFixed(2)+' ×'};
+for(const id of ['mirror','neck','gain','expression'])$(id).onchange=async()=>{dirty=true;await send('settings',{mirror:$('mirror').checked,neck:$('neck').checked,gain:$('gain').value/100,expression:$('expression').value/10});dirty=false};
+document.onkeydown=e=>{if(e.key==='Escape')send('stop')};
+function leave(){if(state.opened||state.active)send('hide',null,true)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});window.addEventListener('pagehide',leave);
+async function beat(){if(document.hidden||busy)return;busy=true;await send('beat');busy=false}
+beat();setInterval(beat,40);window.addEventListener('pageshow',()=>{if(!document.hidden)beat()})
+</script></html>
