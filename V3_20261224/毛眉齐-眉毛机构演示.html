@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>毛眉齐 · 眉毛机构演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1e8;color:#173e36;font:16px/1.5 "PingFang SC",system-ui,sans-serif}
+main{max-width:1080px;margin:5vh auto;padding:0 24px}
+header,footer,.row,label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin-bottom:22px}h1{font-size:clamp(20px,3vw,30px);margin:0}h1 span{font-weight:500;font-size:.8em}
+small,footer{color:#60726a;font-size:13px}
+article{display:grid;grid-template-columns:1.15fr 1fr;background:#fffefa;border:1px solid #e1dfd6;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px #1b403210}
+section{background:radial-gradient(ellipse at 50% 47%,#92b9a8,#25534c 70%,#123831);display:flex;flex-direction:column;justify-content:center;color:white}
+#stage{position:relative;aspect-ratio:420/400;width:100%}#face,#guide{position:absolute;inset:0;width:100%;height:100%}
+footer{color:white;justify-content:center;background:#13332e;gap:24px;padding:16px 5px;font-size:14px}b{color:#73ffcd}b+span{color:#ffd477;font-weight:700}
+aside{padding:clamp(17px,3vw,36px);align-self:center}
+h2{font-size:18px;margin:0}button{cursor:pointer;color:inherit;background:#f3f4ee;border:1px solid #dde2da;padding:10px 4px;border-radius:12px;font:inherit;font-size:15px;font-weight:600}
+button[aria-pressed=true]{background:#11604f;color:white;border-color:#11604f}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 20px}
+input{accent-color:#16735f;cursor:pointer}input[type=range]{width:100%;min-width:60px;flex:1}
+input[type=checkbox]{width:18px;height:18px}label{font-size:14px;white-space:nowrap}
+fieldset{border:0;border-top:1px solid #e2e7df;margin:16px 0 0;padding:12px 0 0}
+fieldset label{margin:10px 0;gap:12px}output{font-variant-numeric:tabular-nums;text-align:right;min-width:42px;font-weight:700}
+p{margin:16px 0 0;color:#536b63;font-size:14px}
+@media(max-width:760px){article{grid-template-columns:1fr}main{margin:16px auto;padding:0 12px;max-width:540px}header{margin-bottom:12px}footer{gap:12px;font-size:12px}#stage{max-width:390px;margin:auto}}
+</style>
+<main>
+<header><h1>毛眉齐 <span>｜ 眉毛机构演示</span></h1><small>离线仿真</small></header>
+<article>
+<section><div id="stage"><div id="face"></div><canvas width="840" height="800" id="guide" aria-hidden="true"></canvas></div>
+<footer><b>┃ 眉头滑轨</b><span>⦿ 眉尾转轴</span>┄ 眉条中心线</footer></section>
+<aside>
+<div class="row"><h2>动作对照</h2><label><input type="checkbox" id="show" checked>显示机构</label></div>
+<nav><button>只转眉尾</button><button>只动眉头</button><button>交替挑眉</button><button>生气</button><button>委屈</button><button>回正</button></nav>
+<div id="controls"></div>
+<p>拖动任意滑杆可停下动画。左右按小熊自身区分，角度为舵机指令值。转轴位置与旋转幅度按实拍估算。</p>
+</aside>
+</article>
+</main>
+<script>
+/* 毛眉齐 · 11 路舵机仿真。观察者左侧对应小熊自身的 X、W、S、U。 */
+(() => {
+  'use strict';
+  const mounted = new WeakMap();
+  const density = 2, width = 420, height = 400, origin = 171;
+  const tau = 2 * Math.PI;
+  let textures;
+
+  // 只在首次绘制时生成绒毛、布料和光照。动画帧只需组合各个关节。
+  function randomSource(seed) {
+    return () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  }
+  function layer(x,y,w,h,paint) {
+    const canvas = document.createElement('canvas');
+    canvas.width = w*density;
+    canvas.height = h*density;
+    const ctx = canvas.getContext('2d',{willReadFrequently:true});
+    ctx.scale(density,density);
+    ctx.translate(-x,-y);
+    paint(ctx);
+    return {canvas,x,y,w,h};
+  }
+  function place(ctx,part,x=0,y=0,angle=0,sx=1,sy=1) {
+    ctx.save();
+    ctx.translate(x,y);
+    if (angle) ctx.rotate(angle);
+    ctx.scale(sx,sy);
+    ctx.drawImage(part.canvas,part.x,part.y,part.w,part.h);
+    ctx.restore();
+  }
+  function shape(ctx,d,color) {
+    ctx.fillStyle=color;
+    ctx.fill(new Path2D(d));
+  }
+  function oval(ctx,x,y,rx,ry,fill,angle=0) {
+    ctx.beginPath();
+    ctx.ellipse(x,y,rx,ry,angle,0,tau);
+    ctx.fillStyle=fill;
+    ctx.fill();
+  }
+  function gradient(g,stops) {
+    for (const [t,c] of stops) g.addColorStop(t,c);
+    return g;
+  }
+  function radial(ctx,x,y,r,stops) {
+    return gradient(ctx.createRadialGradient(x,y,0,x,y,r),stops);
+  }
+  function wash(ctx,x,y,rx,ry,color,angle=0) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.scale(rx,ry);
+    oval(ctx,0,0,1,1,radial(ctx,0,0,1,[[0,color],[1,color.slice(0,7)+'00']]));
+    ctx.restore();
+  }
+
+  // 可平铺的长短绒高度场。用坡向计算明暗，绒毛末端打破几何轮廓。
+  function fleece() {
+    const size=512, mask=size-1, rand=randomSource(12123);
+    const field=new Float32Array(size*size);
+    for (const [step,strength] of [[64,.35],[32,.47],[16,.52],[8,.39],[4,.18],[2,.09],[1,.035]]) {
+      const n=size/step, grid=Float32Array.from({length:n*n},()=>rand()*2-1);
+      for (let y=0;y<size;y++) {
+        const a=Math.floor(y/step)*n, b=(a+n)%grid.length;
+        let v=y%step/step;
+        v=v*v*(3-2*v);
+        for (let x=0;x<size;x++) {
+          const i=Math.floor(x/step), j=(i+1)%n;
+          let u=x%step/step;
+          u=u*u*(3-2*u);
+          field[y*size+x]+=strength*((grid[a+i]*(1-u)+grid[a+j]*u)*(1-v)+(grid[b+i]*(1-u)+grid[b+j]*u)*v);
+        }
+      }
+    }
+    function at(x,y) {return field[(y&mask)*size+(x&mask)];}
+    // 将短毛拧成小卷，保留每一簇的受光边缘。
+    const curls=new Float32Array(field.length);
+    for (let y=0;y<size;y++) for (let x=0;x<size;x++) {
+      const u=x+Math.round(5*at(x+61,y-27)), v=y+Math.round(5*at(x-173,y+153));
+      const strand=at(u+32,v);
+      curls[y*size+x]=at(u,v)+.35*Math.cos(4.8*strand)+.14*Math.cos(7*at(u,v-95));
+    }
+    return function texture(ctx,seed,depth=1) {
+      const w=ctx.canvas.width,h=ctx.canvas.height;
+      const pixels=ctx.getImageData(0,0,w,h), data=pixels.data, base=data.slice();
+      for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
+        const k=((y+seed)&mask)*size+((x+3*seed)&mask);
+        const z=curls[k], grain=rand()-.5;
+        const dx=Math.round(depth*(6*at(x+seed,y)+grain*2.6));
+        const dy=Math.round(depth*(6*at(x,y+seed)+(rand()-.5)*2.6));
+        const u=x+dx,v=y+dy;
+        if (u<0||u>=w||v<0||v>=h) continue;
+        const i=(y*w+x)*4, j=(v*w+u)*4;
+        data[i+3]=base[j+3];
+        if (!data[i+3]) continue;
+        const slope=z-curls[(k-2*size-1)&(curls.length-1)];
+        const light=(.19*z+.27*slope+.075*grain)*depth;
+        for (let ch=0;ch<3;ch++) {
+          const value=base[j+ch];
+          data[i+ch]=value+(value*.56+30)*light;
+        }
+      }
+      ctx.putImageData(pixels,0,0);
+    };
+  }
+
+  function build() {
+    const fur=fleece();
+    const torso=layer(-195,70,390,178,c=>{
+      // 绒布背心、白色关节罩、铝合金肩轴。肩关节不跟着脖子转。
+      oval(c,0,140,46,74,'#1f2324');
+      oval(c,0,218,98,112,radial(c,-38,190,135,[[0,'#ad7c53'],[.58,'#865b39'],[1,'#48291c']]));
+      oval(c,0,246,58,73,radial(c,-12,220,87,[[0,'#f1eee4'],[1,'#a49480']]));
+      for(const side of [-1,1]){
+        c.save(); c.scale(side,1);
+        oval(c,120,227,42,66,'#8e603f',-.27);
+        wash(c,100,212,40,65,'#271714c1');
+        c.restore();
+      }
+      wash(c,0,144,130,68,'#1b100de0');
+      fur(c,102,1);
+      for(const side of [-1,1]){
+        c.save();c.scale(side,1);
+        const metal=gradient(c.createLinearGradient(71,118,134,167),[[0,'#545958'],[.24,'#c3d2d8'],[.37,'#f4f7f7'],[.48,'#9cadb7'],[.64,'#5d707e'],[1,'#243347']]);
+        oval(c,100,144,33,45,metal,-.29);
+        oval(c,106,152,30,42,'#43494e',-.29);
+        oval(c,110,159,29,43,radial(c,115,129,72,[[0,'#fafdfc'],[.62,'#c9d8dc'],[.84,'#aebec6'],[1,'#687e8c']]),-.29);
+        oval(c,112,162,25,37,radial(c,118,124,85,[[0,'#f4f8f7'],[.75,'#c6d2d5'],[1,'#98acb6']]),-.29);
+        wash(c,114,131,17,4,'#ffffffec',-.3);
+        c.restore();
+      }
+    });
+    const sleeve=layer(-56,-35,112,96,c=>{
+      shape(c,'M-43 -7 Q-23 -1 -16 7 Q2 11 20 -10 L29 -17 Q44 1 46 55 H-45Z',
+        radial(c,22,1,76,[[0,'#b78353'],[.6,'#704831'],[1,'#382117']]));
+      fur(c,66,1.05);
+    });
+    const ear=layer(-61,-66,122,132,c=>{
+      oval(c,0,0,43,53,radial(c,-15,-38,90,[[0,'#c89668'],[.38,'#956442'],[.85,'#65412c'],[1,'#382218']]));
+      wash(c,4,5,36,47,'#341d12fc');
+      wash(c,9,14,29,43,'#2c180dfa');
+      wash(c,-8,-42,29,14,'#ffe4b271',-.32);
+      fur(c,94,1.35);
+    });
+    const head=layer(-166,-168,332,331,c=>{
+      const outline='M0 -146 C88 -146 148 -87 148 1 C148 89 85 144 0 144 C-85 144 -148 89 -148 1 C-148 -87 -88 -146 0 -146Z';
+      shape(c,outline,radial(c,-33,-108,243,[[0,'#c49a72'],[.29,'#ac7b52'],[.64,'#936341'],[.87,'#714729'],[1,'#482b1b']]));
+      c.save();
+      c.clip(new Path2D(outline));
+      wash(c,0,-146,130,31,'#ffefd5a1');
+      wash(c,119,-75,55,80,'#ffecbd68',-.7);
+      wash(c,-129,-72,55,89,'#ffe7c44d',.65);
+      wash(c,0,135,156,42,'#25160ea9');
+      c.restore();
+      fur(c,13,1.18);
+    });
+    const mask=layer(-140,-135,280,276,c=>{
+      shape(c,'M-120 -24 Q-118 -85 -62 -82 Q-27 -80 -17 -99 Q-8 -115 0 -118 Q10 -115 20 -99 Q29 -82 53 -82 C99 -86 125 -63 120 -12 Q118 41 74 58 Q43 111 0 113 Q-44 110 -74 58 Q-122 39 -120 -24Z',
+        radial(c,-21,-63,184,[[0,'#f5f4ee'],[.56,'#dedbd1'],[.82,'#c1b6a5'],[1,'#958474']]));
+      wash(c,0,60,114,64,'#664f3790');
+      wash(c,0,-36,118,43,'#5c4e4066');
+      for(const side of [-1,1]){
+        wash(c,side*88,9,32,47,'#fffdf880');
+        wash(c,side*44,-4,28,24,'#5a4a40b9');
+      }
+      fur(c,195,.72);
+    });
+    const eye=layer(-29,-25,58,50,c=>{
+      oval(c,0,0,17.6,16,'#342721cc',.21);
+      oval(c,0,0,16.7,15.3,'#0f1015',.19);
+      fur(c,77,.68);
+      oval(c,0,0,15.6,14.1,radial(c,-4,-6,22,[[0,'#222939'],[.44,'#0c111e'],[.83,'#060912'],[1,'#252225']]),.19);
+      oval(c,1,1,11,11,'#07091898');
+      wash(c,-7,-6,7,4,'#839bc873',-.83);
+      oval(c,-5.5,-6.6,1.8,1.5,'#e4f3ffde',-.69);
+      oval(c,-1,-7,1,.8,'#c9e4febb');
+      oval(c,6,7,.9,.7,'#94adc899');
+    });
+    const brows=[browLayer(180),browLayer(71)];
+    const chin=layer(-89,-40,178,90,c=>{
+      oval(c,0,2,70,32,radial(c,-15,21,76,[[0,'#d4cfc3'],[.62,'#b9ac9c'],[1,'#736356']]));
+      wash(c,0,-2,82,27,'#271c19fd');
+      fur(c,49,.82);
+    });
+    const muzzle=layer(-104,-6,208,149,c=>{
+      shape(c,'M-80 69 C-83 23 -45 7 0 7 C45 7 83 23 80 69 Q78 101 0 103 Q-78 101 -80 69Z',
+        radial(c,-15,31,98,[[0,'#fffdf5'],[.7,'#e8e6db'],[1,'#ad9b85']]));
+      fur(c,125,.64);
+    });
+    const cheeks=[23,128].map(seed=>layer(-12,-62,111,127,c=>{
+      shape(c,'M-3 14 Q-4 -15 12 -35 C51 -48 83 -26 80 4 C79 34 51 52 15 42 Q-5 39 -3 14Z',
+        radial(c,29,-16,77,[[0,'#fffef6'],[.6,'#e7e5db'],[.86,'#cfc7b9'],[1,'#ab9a83']]));
+      wash(c,18,38,58,14,'#64534940');
+      fur(c,seed,.65);
+    }));
+    return {torso,sleeve,ear,head,mask,eye,brows,chin,muzzle,cheeks,nose:noseLayer()};
+  }
+
+  // 单眉的局部坐标：从眉心向外为 +x，向下为 +y，左右共用一套机构。
+  // 轴心、力臂和转角比例由实拍近似，单位是画布坐标和弧度，不是实机尺寸。
+  const browRig = {
+    railX:21, pivotX:112, pivotY:-64, radius:8, turn:0.73, grip:28,
+    rise:20, fall:26
+  };
+  function browCurve(inner,outer){
+    const r=browRig;
+    const slide=Math.max(-50,Math.min(40,inner-100));
+    const y0=r.pivotY-(slide>=0?r.rise*slide/40:r.fall*slide/50);
+    const theta=r.turn*Math.max(-1,Math.min(1,(outer-100)/70));
+    // 外侧夹头向眉心伸出，夹点沿圆弧走，夹持方向随旋钮转动。
+    const ux=Math.cos(theta), uy=-Math.sin(theta);
+    const x3=r.pivotX-r.radius*ux, y3=r.pivotY-r.radius*uy;
+    // 三次贝塞尔模拟柔性眉条。内端可随弯曲摆动，外端切线锁定到旋钮。
+    return [
+      [r.railX,y0],
+      [r.railX+(x3-r.railX)*.34,y0+(y3-y0)*.29],
+      [x3-r.grip*ux,y3-r.grip*uy],
+      [x3,y3]
+    ];
+  }
+
+  // 在眉条的弦坐标系里采样绒毛，令纹理、轮廓与投影一起沿曲线连续变形。
+  // 转头仅改变投影，不能改变滑轨位置或驱动旋钮。
+  function drawBrow(c,tex,side,inner,outer,sin,cos,nod){
+    const curve=browCurve(inner,outer);
+    const points=curve.map(([x,y])=>{
+      const depth=125-(x-browRig.railX)*.40;
+      return [side*x*cos+depth*sin,y+(depth-side*x*sin)*nod];
+    });
+    const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=points;
+    const span=side*(x3-x0);
+    // 用整数像素列作画，避免斜切纹理时的透明接缝。复用画布，左右可独立弯曲。
+    const strip=tex.strip, b=strip.ctx, scale=density;
+    if(tex.inner!==inner || tex.outer!==outer || tex.nod!==nod || tex.sin!==sin){
+      b.clearRect(0,0,strip.width,strip.height);
+      const step=1/(scale*span);
+      let t=0;
+      for(let i=0;i<strip.width;i++){
+        const u=(i+.5-strip.width/2)/(scale*span)+.5;
+        if(u<-.29 || u>1.29)continue;
+        // x(t) 单调，用牛顿法反解投影后每一列在眉条上的位置。
+        t=Math.min(1,t+step);
+        for(let j=0;j<2;j++){
+          const v=1-t;
+          const x=v*v*v*x0+3*v*v*t*x1+3*v*t*t*x2+t*t*t*x3;
+          const dx=3*(v*v*(x1-x0)+2*v*t*(x2-x1)+t*t*(x3-x2));
+          t=Math.max(0,Math.min(1,t+(x0+u*(x3-x0)-x)/dx));
+        }
+        const v=1-t;
+        const y=v*v*v*y0+3*v*v*t*y1+3*v*t*t*y2+t*t*t*y3;
+        const dy=3*(v*v*(y1-y0)+2*v*t*(y2-y1)+t*t*(y3-y2));
+        const dx=3*(v*v*(x1-x0)+2*v*t*(x2-x1)+t*t*(x3-x2));
+        const slope=Math.max(-1.2,Math.min(1.2,dy/Math.abs(dx)));
+        const edge=u<0?u:Math.max(0,u-1);
+        const h=.83*Math.hypot(1,slope*.72);
+        const src=tex.canvas.width/2+(u-.5)*scale*92;
+        // 超出夹点的绒毛延续末端切线，靠近边缘逐渐收短。
+        const py=scale*(y+168+edge*span*slope*.62);
+        b.drawImage(tex.canvas,src,0,1,tex.canvas.height,
+          i,py+tex.y*scale*h,1,tex.canvas.height*h);
+      }
+      Object.assign(tex,{inner,outer,nod,sin});
+    }
+    c.save();
+    c.translate((x0+x3)/2,-168);
+    c.scale(side,1);
+    c.drawImage(strip,-strip.width/(2*scale),0,strip.width/scale,strip.height/scale);
+    c.restore();
+  }
+
+  // 眉毛的内端统一画在纹理左侧。
+  function browLayer(seed) {
+    const tex=layer(-81,-53,162,129,c=>{
+      const rand=randomSource(seed);
+      wash(c,0,12,70,34,'#20140cb5');
+      wash(c,2,9,63,27,'#0f0a09ed');
+      shape(c,'M-54 7 Q-54 -12 -31 -16 Q-16 -20 0 -16 Q18 -13 41 -11 Q54 -8 52 6 Q50 20 32 16 Q13 16 -2 11 Q-21 8 -40 17 Q-54 20 -54 7Z',
+        radial(c,-22,-19,63,[[0,'#594130'],[.6,'#251816'],[1,'#191315']]));
+      c.lineCap='round';
+      for (let i=0;i<7800;i++) {
+        const u=rand()*2-1, x=53*u;
+        const span=16*Math.sqrt(1-u**8);
+        const y=4-3*Math.cos(u*3.1+.59)+(rand()*2-1)*span;
+        const endX=x-2+5*u+(rand()-.5)*14;
+        const endY=y-2-4*rand()+(rand()-.5)*11;
+        const sun=Math.max(0,Math.min(1,(-endY-2)/23));
+        const warm=rand()*36+sun*rand()*77;
+        c.strokeStyle='rgba('+Math.round(15+warm)+','+Math.round(15+warm*.96)+','+Math.round(16+warm*.92)+','+(.16+.42*rand())+')';
+        c.lineWidth=.18+.7*rand();
+        c.beginPath();
+        c.moveTo(x,y);
+        c.quadraticCurveTo(x-3+rand()*6,y-6+rand()*4,endX,endY);
+        c.stroke();
+      }
+      wash(c,-25,-16,35,12,'#ffdfb52c',-.2);
+    });
+    const strip=document.createElement('canvas');
+    strip.width=188*density;
+    strip.height=200*density;
+    strip.ctx=strip.getContext('2d');
+    tex.strip=strip;
+    return tex;
+  }
+
+  function noseLayer() {
+    return layer(-55,-10,110,96,c=>{
+      wash(c,1,44,53,42,'#491d10bd');
+      wash(c,4,48,42,29,'#2b1009cf');
+      const contour=new Path2D('M-40 23 C-40 3 -23 -1 -3 -1 C17 -1 41 3 41 24 C41 43 22 56 9 63 Q0 68 -10 62 C-28 51 -40 39 -40 23Z');
+      c.clip(contour);
+      c.fillStyle=radial(c,-7,4,62,[[0,'#465367'],[.39,'#222c38'],[.68,'#0f151e'],[.92,'#080910'],[1,'#242021']]);
+      c.fill(contour);
+      wash(c,-5,9,28,10,'#d5ebff85',-.07);
+      wash(c,4,7,10,5,'#eeffff80',.43);
+      wash(c,-34,23,7,19,'#bed0fa3a',.28);
+      wash(c,23,15,18,9,'#bdd8ff2b',.41);
+      const rand=randomSource(37);
+      for (let i=0;i<4500;i++) {
+        const x=rand()*85-43,y=rand()*68;
+        c.strokeStyle=i%2?'#0504072b':'#cde6ff11';
+        c.lineWidth=.24+.38*rand();
+        c.beginPath();
+        c.moveTo(x,y);
+        c.quadraticCurveTo(x+rand()-.5,y+.7,x+1.5*(rand()-.5),y+rand()*2);
+        c.stroke();
+      }
+    });
+  }
+
+  // Face coordinates: x goes right on screen, y down, z towards the viewer.
+  // Project the pads, nose and hinge separately to preserve depth on turns.
+  function mouth(c,t,left,right,jaw,sin,nod) {
+    const angle=.57*jaw, drop=61*Math.sin(angle);
+    const y=110+drop-2*(left+right), hx=-13*jaw*sin;
+    place(c,t.chin,hx,y,0,1-.05*jaw,Math.cos(angle));
+    const open=new Path2D(), l=109-left*20, r=109-right*20, bottom=y+2;
+    open.moveTo(-62,l);
+    open.quadraticCurveTo(-35,93,0,95);
+    open.quadraticCurveTo(35,93,62,r);
+    open.bezierCurveTo(54,r+5+drop*.50,35+hx,bottom+3-right*9,hx,bottom);
+    open.bezierCurveTo(-35+hx,bottom+3-left*9,-54,l+5+drop*.50,-62,l);
+    c.save();
+    c.clip(open);
+    c.fillStyle=gradient(c.createLinearGradient(0,100,0,132+drop),[[0,'#05050a'],[.7,'#100f15'],[1,'#302125']]);
+    c.fill(open);
+    if (drop>8) wash(c,0,bottom+3,42,Math.min(16,drop-7),'#7838318a');
+    c.restore();
+    place(c,t.muzzle);
+    for(const [i,s,a] of [[0,-1,left],[1,1,right]]){
+      const w=1-.23*s*sin;
+      place(c,t.cheeks[i],5*sin,66+4*nod,-s*(.31*a+.02),s*w,1);
+    }
+    // The centre seam runs down from the hard nose to the two mobile lips.
+    c.beginPath();
+    c.moveTo(19*sin,87+17*nod);
+    c.quadraticCurveTo(8*sin,98+9*nod,5*sin,103+4*nod);
+    c.lineWidth=2.1;
+    c.strokeStyle='#38251adb';
+    c.stroke();
+    place(c,t.nose,21*sin,28+18*nod,-.06*sin,1+.08*Math.abs(sin),1);
+  }
+
+  function render(c,t,pose,view) {
+    const {F=100,W=100,G=100,S=100,A=90,U=120,M=40,E=110,X=50,D=75,P=90}=pose;
+    const yaw=Math.max(-.65,Math.min(.65,(P-90)*.014+view));
+    const pitch=(75-D)*.015;
+    const sin=Math.sin(yaw),cos=Math.cos(yaw),nod=Math.sin(pitch);
+    c.clearRect(-width/2,-origin,width,height);
+    place(c,t.torso);
+    for(const s of [-1,1]) place(c,t.sleeve,s*119,187,-s*.13,s);
+    wash(c,12*sin,135+nod*35,144,55,'#231912bb');
+    c.save();
+    c.translate(17*sin,16*nod);
+    for(const [s,bend] of [[-1,X-50],[1,110-E]]){
+      const fold=Math.sin(bend*Math.PI/120);
+      place(c,t.ear,s*(117*cos+12*fold)-53*sin,-95+46*fold-57*nod,
+        s*(.31+.8*fold),-s*(1-.15*s*sin),1-.34*fold);
+    }
+    place(c,t.head);
+    // Receding cheek is foreshortened. Keep the cap of white fur on the skull.
+    c.save();
+    c.clip(new Path2D('M0 -145C91 -145 148 -81 148 0C148 89 85 144 0 144C-85 144 -148 89 -148 0C-148 -81 -88 -145 0 -145Z'));
+    place(c,t.mask,77*sin,87*nod,-sin*nod*.45,cos,Math.cos(pitch));
+    c.restore();
+    for (const [i,s,inside,outside] of [[0,-1,W,S],[1,1,F,G]]) {
+      const ex=s*45*cos+124*sin,ey=-4+nod*(131-s*45*sin);
+      place(c,t.eye,ex,ey,.01,-s*(1-.32*s*sin),1);
+      drawBrow(c,t.brows[i],s,inside,outside,sin,cos,nod);
+    }
+    c.translate(136*sin,135*nod);
+    c.rotate(-sin*nod*.55);
+    c.scale(.35+.65*cos,Math.cos(pitch));
+    wash(c,-16*sin,66,107,75,'#4b3522be');
+    mouth(c,t,Math.tanh((U-120)/38),Math.tanh((90-A)/38),(M-40)/120,sin,nod);
+    c.restore();
+  }
+
+  window.drawBear=function drawBear(el,pose={}) {
+    let state=mounted.get(el);
+    if(!state){
+      const canvas=document.createElement('canvas');
+      canvas.width=width*density;
+      canvas.height=height*density;
+      canvas.setAttribute('role','img');
+      canvas.setAttribute('aria-label','毛眉齐 11 路舵机表情仿真');
+      canvas.style.cssText='display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom';
+      const ctx=canvas.getContext('2d');
+      ctx.scale(density,density);
+      ctx.translate(width/2,origin);
+      textures ||= build();
+      el.replaceChildren(canvas);
+      state={ctx,view:0};
+      const control=el.parentElement.querySelector('[data-viewpoint]');
+      if(control){
+        // Camera orbit is local. Never feed a view angle into servo targets.
+        control.onclick=()=>{
+          const views=[0,.38,-.38];
+          const index=(views.indexOf(state.target||0)+1)%views.length;
+          const from=state.view, start=performance.now();
+          state.target=views[index];
+          control.querySelector('span').textContent=['正面','左侧','右侧'][index];
+          cancelAnimationFrame(state.animation);
+          function orbit(now){
+            const t=Math.min(1,Math.max(0,(now-start)/320));
+            state.view=from+(state.target-from)*t*t*(3-2*t);
+            render(ctx,textures,state.pose,state.view);
+            if(t<1)state.animation=requestAnimationFrame(orbit);
+          }
+          state.animation=requestAnimationFrame(orbit);
+        };
+      }
+      mounted.set(el,state);
+    }
+    state.pose=pose;
+    render(state.ctx,textures,pose,state.view);
+  };
+  // 离线机构演示共用渲染器的几何模型，无需连接实机。
+  window.drawBear.brow = Object.freeze({curve:browCurve, rig:Object.freeze(browRig), width, height, origin});
+})();
+
+</script>
+<script>
+const {rig:r,curve,width,height,origin}=drawBear.brow;
+const face=document.querySelector('#face'), guide=document.querySelector('#guide'), c=guide.getContext('2d');
+const show=document.querySelector('#show'),btns=[...document.querySelectorAll('button')];
+const pose={W:100,S:100,F:100,G:100},sliders={};
+let play;
+for(const [title,i,o,a,b] of [['小熊右眉','W','S',23,19],['小熊左眉','F','G',6,7]]){
+  const group=document.createElement('fieldset');
+  group.innerHTML='<strong>'+title+'</strong>';
+  document.querySelector('#controls').append(group);
+  for(const [k,id,name,min,max] of [[i,a,'眉头',50,140],[o,b,'眉尾',30,170]]){
+    const row=document.createElement('label');
+    row.innerHTML=name+' <small>S'+id+'</small><input type="range" min="'+min+'" max="'+max+'" value="100"><output></output>';
+    group.append(row);
+    const input=sliders[k]=row.querySelector('input');
+    input.setAttribute('aria-label',title+name);
+    input.oninput=()=>{stop();pose[k]=+input.value;paint()};
+  }
+}
+c.scale(2,2);c.translate(width/2,origin);c.lineCap='round';
+function line(color,w,fn){
+  c.beginPath();fn();c.strokeStyle='#112f29bb';c.lineWidth=w+1.5;c.stroke();c.lineWidth=w;c.strokeStyle=color;c.stroke()
+}
+function dot([x,y],size,col){c.beginPath();c.arc(x,y,size,0,2*Math.PI);c.fillStyle=col;c.fill();c.lineWidth=1;c.strokeStyle='#173e36';c.stroke()}
+function paint(){
+  drawBear(face,pose);
+  for(const [k,s] of Object.entries(sliders)){s.value=pose[k];s.nextElementSibling.value=pose[k]+'°'}
+  guide.hidden=!show.checked;
+  if(guide.hidden)return;
+  c.clearRect(-width/2,-origin,width,height);
+  for(const [side,i,o] of [[-1,pose.W,pose.S],[1,pose.F,pose.G]]){
+    const [p,q,s,t]=curve(i,o),axis=[r.pivotX,r.pivotY];
+    c.save();c.scale(side,1);
+    line('#73ffcd',2,()=>{c.moveTo(r.railX,r.pivotY-r.rise);c.lineTo(r.railX,r.pivotY+r.fall)});
+    c.setLineDash([3.2,3.2]);line('white',1.5,()=>{c.moveTo(...p);c.bezierCurveTo(...q,...s,...t)});c.setLineDash([]);
+    line('#ffd477',1.4,()=>c.arc(...axis,r.radius,0,Math.PI*2));
+    line('#ffd477',2,()=>{c.moveTo(...axis);c.lineTo(...t)});
+    dot(p,4,'#73ffcd');dot(axis,2,'#ffd477');dot(t,3.2,'#ffd477');c.restore()
+  }
+}
+show.onchange=paint;
+function stop(){cancelAnimationFrame(play);btns.forEach(b=>b.setAttribute('aria-pressed','false'))}
+function run(n){
+  stop();btns[n].setAttribute('aria-pressed','true');
+  const start=performance.now();
+  function frame(now){
+    const h=Math.sin((now-start)*Math.PI/2000);
+    const inner=x=>Math.round(100+x*(x>0?40:50)),outer=x=>Math.round(100+70*x);
+    const values=[[100,outer(-h),100,outer(-h)],[inner(h),100,inner(h),100],[inner(h),outer(-h),inner(-h),outer(h)],[50,40,50,40],[140,160,140,160],[100,100,100,100]][n];
+    [pose.W,pose.S,pose.F,pose.G]=values;paint();
+    if(n<3)play=requestAnimationFrame(frame)
+  }
+  frame(start)
+}
+btns.forEach((b,n)=>b.onclick=()=>run(n));
+run(matchMedia('(prefers-reduced-motion: reduce)').matches?5:0)
+</script></html>

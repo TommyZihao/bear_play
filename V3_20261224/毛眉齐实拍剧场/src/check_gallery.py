@@ -1,0 +1,47 @@
+from build import out
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
+ for url in (out/'index.html',out.parent/'毛眉齐-摄像头实拍.html'):
+  p=b.new_page(viewport={'width':1240,'height':890})
+  p.set_default_timeout(5000)
+  errors=[]
+  p.on('pageerror',lambda e:errors.append(str(e)))
+  p.on('requestfailed',lambda r:errors.append(r.url[:80]))
+  p.goto(url.as_uri())
+  print(url.name,p.evaluate("()=>[DATA.length,scriptBook.length]"),errors,flush=True)
+  p.locator('#compareBtn').click()
+  for n in range(4):
+   p.locator('#compare button[data-set]').nth(n).click()
+   p.locator('#reverse').click()
+   p.wait_for_function("()=>document.querySelectorAll('#pairGrid img').length===4&&Array.from(document.querySelectorAll('#pairGrid img')).every(el=>el.naturalWidth>0)")
+  p.locator('#endPanel').click()
+  p.locator('#guess').click()
+  for round in range(5):
+   p.locator('#quiz button[data-op]').first.click()
+   assert p.locator('#again').is_visible()
+   if round<4:p.locator('#again').click()
+  assert '再玩一轮' in p.locator('#again').text_content()
+  p.locator('#leave').click()
+  p.locator('#scripts>summary').click()
+  p.select_option('#area','S');p.fill('#searchBook','周星驰')
+  p.wait_for_function("()=>document.querySelector('#bookGrid img')?.naturalWidth>0")
+  p.locator('#bookGrid summary').first.click()
+  assert p.locator('#bookGrid tr.peak').first.is_visible()
+  p.locator('#bookGrid button').first.click()
+  p.wait_for_function("()=>document.querySelector('#show .real')?.naturalWidth>0 && document.querySelector('#show .ref')?.naturalWidth>0")
+  p.locator('button[data-a="2"]').click()
+  p.wait_for_function("()=>document.querySelectorAll('#show .real').length===2&&Array.from(document.querySelectorAll('#show .real')).every(el=>el.naturalWidth>0)")
+  p.locator('#exit').click();p.locator('#scripts>summary').click()
+  p.locator('#nav button',has_text='精选').click()
+  p.locator('.card').first.click()
+  p.wait_for_timeout(300)
+  p.locator('#after').click();p.keyboard.press('Escape')
+  p.locator('#nav button',has_text='全部').first.click()
+  p.locator('#next').click()
+  p.set_viewport_size({'width':390,'height':805})
+  p.wait_for_timeout(300)
+  print(p.evaluate("()=>[document.body.scrollWidth,document.querySelectorAll('.card').length]"),errors)
+  assert not errors
+  p.close()
+ b.close()

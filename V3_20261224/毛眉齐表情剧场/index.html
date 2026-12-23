@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>毛眉齐 · 表情剧场</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stage.css">
+</head><body>
+<header><div class="wrap bar">
+<button id="home" aria-label="回到表情剧场首页"><img src="mark.svg" alt="" width="45" height="45"><span>毛眉齐<span class="brand2">表情剧场</span></span></button>
+<nav id="nav" aria-label="剧场分区"></nav>
+<div class="utils"><button class="tool" id="quiz">猜表情</button><button id="collection" class="tool"></button></div>
+</div></header>
+<main class="wrap">
+<section id="hero" aria-label="导演精选"></section>
+<section id="library">
+<div class="librow"><h2 id="libname"></h2><div class="controls">
+<label class="search"><span id="mag"></span><input id="query" type="search" placeholder="搜表情、动作、编号" aria-label="搜索当前分区"></label>
+<button id="freeze" class="tool"></button><button id="run" class="tool solid">连演</button>
+</div></div>
+<div id="desc"></div><div id="categories"></div>
+<div class="countbar"><span id="counter"></span><span id="viewinfo"></span></div>
+<div id="grid"></div><div id="pages"></div>
+</section>
+<footer><span><b>毛眉齐</b>　3D 动作预演 · 离线浏览 · 不连接实机</span><button id="help">使用说明与素材来源 ↗</button></footer>
+</main>
+<dialog id="reels"></dialog><dialog id="viewer"></dialog><dialog id="game"></dialog><dialog id="guide"></dialog>
+<div id="status" role="status"></div>
+<script src="archive/archive.js"></script><script src="catalog.js"></script><script src="stage.js"></script></body></html>

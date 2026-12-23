@@ -1,0 +1,1690 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf7f1">
+<title>毛眉齐 · 表情剧场 · 离线仿真</title>
+<style>
+:root{--ink:#422e23;--light:#78675b;--line:#e9dfd4;--amber:#a04915;--paper:#fffdfa;--green:#246452;--red:#b62d28}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#faf7f1;font:15px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button{appearance:none;font:inherit;font-weight:650;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid #328a77;outline-offset:3px}
+button:active:enabled{transform:scale(.97)}
+h1,h2,h3,p{margin:0}
+h1{display:flex;align-items:center;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:.06em}
+h1 span{font-weight:650;font-size:20px;letter-spacing:.035em;color:#61402f;border-left:1px solid #bfa895;margin-left:13px;padding-left:13px}
+h2{font-size:21px;letter-spacing:.3px}
+h3{font-size:17px}
+.wrap{width:min(1160px,94%);margin:auto}
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+header{position:sticky;top:0;z-index:10;background:#fffdf9;border-bottom:1px solid var(--line)}
+.toolbar{min-height:66px;white-space:nowrap}
+.brand{gap:12px}
+.logo{height:46px;width:46px;flex:none}
+.credits{display:flex;align-items:center;gap:16px;font-weight:500;letter-spacing:.05em;font-size:14px;color:#795947;border-left:1px solid #dfceba;margin-left:8px;padding-left:20px}
+.actions{margin-left:auto;gap:16px}
+.switch{display:flex;border-radius:14px;padding:4px;background:#f0ebe4;gap:2px}
+.switch button{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;padding:8px 16px;color:#776658;white-space:nowrap;font-size:14px}
+.switch button[aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 4px #5531111c}
+.switch button:disabled[aria-pressed=false]{opacity:.53}
+.switch button:enabled:hover{background:#fff9f1}
+#real[aria-pressed=true]{background:#ffda9c;color:#6f320e}
+#stop{color:white;background:var(--red);border-radius:13px;min-height:46px;padding:10px 17px;font-size:16px;gap:9px}
+#stop:hover{background:#96201c}
+#stop i{width:12px;height:12px;background:white;border-radius:2px}
+kbd{font:600 11px system-ui;border:1px solid #ffffff77;padding:1px 5px;border-radius:5px}
+svg.icon{height:1.35em;width:1.35em;display:block;flex:none}
+main.wrap{display:grid;grid-template-columns:44fr 56fr;gap:clamp(20px,2.4vw,36px);padding:26px 0}
+.stage{background:var(--paper);border:1px solid #eadac6;border-radius:26px;overflow:hidden;box-shadow:0 4px 16px #7a4f2006;scroll-margin-top:88px}
+.screen{height:clamp(285px,39vh,414px);position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,#bad1bd 0%,#648f87 39%,#28534f 70%,#132f31 100%)}
+.screen:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#172f301f 0%,#a0c1b30a 3%,#14322f2b 7%,#0f201e26 9%),linear-gradient(120deg,transparent 18%,#f8ebbf38 26%,transparent 49%);mask-image:linear-gradient(90deg,black,transparent 48%,black)}
+#face{position:absolute;inset:0 0 -1px;filter:drop-shadow(0 7px 9px #11252245)}
+.flair{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:blur(3px)}
+.tag,[data-viewpoint]{position:absolute;top:14px;border-radius:99px;background:#112f30c9;color:#fffbef;display:flex;align-items:center;gap:7px;padding:6px 11px;font:600 12px/18px system-ui;border:1px solid #ffffff30}
+.tag{left:14px;pointer-events:none}
+.tag:before{content:"";width:7px;height:7px;border-radius:50%;background:#a0eac1}
+[data-live=true] .tag{background:#742a19ed}
+[data-live=true] .tag:before{background:#ffb878}
+[data-viewpoint]{right:14px}
+[data-viewpoint]:hover{background:#0e2929}
+[data-viewpoint]:focus-visible{outline-color:#ffe0a6}
+@media(max-width:615px){[data-viewpoint]{font-size:10px;top:10px;right:10px;padding:4px 7px;gap:4px}}
+#progress{height:5px;background:#f6d6a0}
+#progress div{height:100%;background:#db782f;transform-origin:left;transform:scaleX(0)}
+.readout{padding:16px 21px 18px}
+#caption{font-size:19px}
+#detail{margin:3px 0 12px;color:#725d4b;line-height:1.6;font-size:14px}
+#phase{font-size:12px;font-weight:650;color:var(--amber);white-space:nowrap}
+#notice{display:flex;font-size:13px;align-items:center;gap:7px;color:var(--green);border-top:1px dashed var(--line);padding-top:11px;overflow-wrap:anywhere}
+#notice:before{content:"";flex:none;display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}
+#notice.warn{font-weight:700;color:var(--red)}
+.games{display:grid;grid-template-columns:1fr 1.16fr;gap:12px;margin-top:16px}
+.game{display:flex;flex-direction:column;gap:7px;border-radius:21px;padding:16px 17px 17px;color:#31584d;background:#e0efe4}
+.game .row{gap:6px}
+.game h3{letter-spacing:.2px}
+.game p{font-size:13px;margin-bottom:auto;min-height:42px}
+.guess{background:#eee8fa;color:#5d477d}
+#score{font-size:12px;font-weight:650;white-space:nowrap;margin-left:auto;font-variant-numeric:tabular-nums}
+.game button{color:#fff;background:#2f6756;border-radius:11px;font-size:14px;min-height:39px;padding:7px 9px;flex:auto;display:flex;align-items:center;justify-content:center;gap:6px}
+.game button:hover:enabled{background:#184d40}
+.game button:disabled{opacity:.57}
+.guess button{background:#6d5694}
+.guess button:hover:enabled{background:#523879}
+.note{font-size:12px;color:var(--light);margin:14px 3px 0}
+.list-head{padding:1px 1px 7px}
+#count{color:#87654b;font:600 12px system-ui;background:#f0e8df;padding:4px 9px;border-radius:8px;vertical-align:3px;letter-spacing:0}
+.amount{font-size:13px;color:var(--light)}
+.amount .switch{border-radius:12px;padding:3px}
+.amount button{padding:7px 13px;font-size:13px;font-variant-numeric:tabular-nums;border-radius:9px}
+.amount button[aria-pressed=true]{color:var(--ink)}
+#hint{font-size:13px;color:var(--light);margin:0 0 15px 1px}
+[data-live=true] #hint{color:#99340e;font-weight:650}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.scene{min-width:0;position:relative;text-align:left;display:flex;align-items:center;gap:clamp(10px,1vw,15px);height:clamp(86px,12vh,109px);padding:10px clamp(11px,1.2vw,19px);background:var(--paper);border-radius:18px;border:1px solid var(--line);box-shadow:0 2px 0 #6f482308}
+.scene:hover:enabled,.scene.active{border-color:#dc995e;box-shadow:0 3px 12px #7a4f2010;background:#fff9ee}
+.scene:disabled:not(.active){opacity:.69}
+.scene strong{font-size:16px;font-weight:700;display:block}
+.scene small{display:block;color:var(--light);font-size:12px;margin-top:4px;font-weight:500;font-variant-numeric:tabular-nums}
+.patch{border-radius:16px;display:grid;place-items:center;width:clamp(40px,4vw,55px);aspect-ratio:1;flex:none;font-size:21px}
+.play{margin-left:auto;display:grid;place-items:center;height:28px;width:28px;border:1px solid #ece1d4;background:#fcf7f1;border-radius:50%;color:#8b5b36;flex:none;font-size:12px}
+.scene:hover:enabled .play,.scene.active .play{background:#a94e1e;color:white;border-color:#a94e1e}
+#alarm{background:#9a201c;color:white;text-align:center;font-weight:700;font-size:14px;padding:7px}
+[hidden]{display:none!important}
+@media(min-width:941px) and (min-height:780px){.console{align-self:start;position:sticky;top:100px}}
+@media(max-width:1030px){
+  .brand{gap:9px}.logo{width:40px;height:40px}h1{font-size:22px}h1 span{font-size:17px;padding-left:10px;margin-left:10px}
+  .credits{gap:10px;margin-left:4px;padding-left:13px;font-size:13px}
+  .actions{gap:10px}.actions .switch button{padding-inline:10px}
+  .wrap{width:95%}.scene{gap:10px}.scene strong{font-size:15px}.patch{font-size:18px;border-radius:13px}
+  .game{padding:14px 12px}.game h3{font-size:16px}.game p{font-size:12px}.amount{gap:6px}.amount button{padding:7px 10px}
+}
+@media(max-width:925px){
+  .play{width:22px;height:22px;font-size:10px}.scene{gap:8px;padding:9px}.patch{width:35px;font-size:17px}
+  #list{gap:9px}.game .row{gap:4px}.game h3{font-size:15px}.games{gap:8px}.game{padding:13px 10px}
+  .screen{height:255px}h2{font-size:19px}
+}
+@media(max-width:880px){
+  .brand{display:grid;grid-template-columns:auto 1fr;gap:5px 10px}
+  .logo{grid-row:1/3;height:44px;width:44px}
+  .credits{font-size:12px;line-height:1.2;border:0;padding:0;margin:0}
+}
+@media(max-width:820px){
+  .wrap{width:min(95%,650px)}main.wrap{grid-template-columns:1fr;padding-top:16px;gap:22px}
+  .game{padding:15px}.game h3{font-size:17px}.game p{font-size:13px}.scene{height:82px;padding:11px;gap:12px}
+  .patch{width:44px;font-size:19px}.play{width:25px;height:25px;font-size:11px}
+  .actions{gap:10px}.switch button{padding:8px 12px}.logo{width:34px;height:34px}
+  .screen{height:235px}.readout{padding:13px 17px}
+}
+@media(max-width:680px){.actions kbd{display:none}}
+@media(max-width:615px){
+  .wrap{width:calc(100% - 24px)}.toolbar{padding:8px 0;flex-wrap:wrap;gap:8px}.brand{gap:4px 8px}.logo{height:38px;width:38px}
+  h1{font-size:19px}h1 span{font-size:15px}.switch svg,kbd{display:none!important}
+  .actions{gap:7px}.actions .switch button,.amount button{font-size:12px;padding:7px}
+  #stop{font-size:14px;padding:8px 11px;min-height:36px;border-radius:10px;gap:6px}
+  #stop i{width:10px;height:10px}
+  .screen{height:195px}.stage{border-radius:19px}.tag{font-size:10px;left:10px;top:10px;padding:4px 7px}
+  #caption{font-size:17px}#detail{font-size:13px;margin-bottom:8px}#notice{padding-top:8px;font-size:12px}
+  .readout{padding:11px 13px}.games{margin-top:11px;grid-template-columns:1fr 1.1fr}.game{padding:12px 10px;border-radius:16px}
+  .game h3{font-size:15px}.game p{font-size:12px;min-height:37px}.game button{font-size:13px;min-height:36px;padding:7px}
+  .game .row{gap:4px}.game .row>.icon{height:18px;width:18px}.amount{font-size:12px}#score{font-size:11px}
+  .scene{height:72px;padding:8px;gap:7px;border-radius:14px}.scene strong{font-size:14px}
+  .scene small{font-size:11px}.patch{width:34px;font-size:16px;border-radius:11px}
+  .play{width:20px;height:20px;font-size:10px}.note{font-size:11px;margin-top:10px}#hint{font-size:12px;margin-bottom:10px}
+}
+@media(max-width:440px){.play{display:none}.scene strong{font-size:13px}}
+@media(max-width:500px){
+  .actions{width:100%}.actions .switch,.actions .switch button{flex:1}
+}
+@media(max-width:370px){.game .row>.icon{display:none}.patch{width:28px;font-size:14px}.scene strong{font-size:12px}.game{padding:11px 8px}.game h3{font-size:14px}.game button{padding:5px}.scene{gap:5px}.switch button{padding:7px 5px}}
+.soundbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;margin:4px 0 12px;font-size:13px;color:var(--light)}
+.soundbar select{color:var(--green);font:inherit;font-weight:650;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px}
+#list h3{grid-column:1/-1;display:flex;gap:12px;align-items:baseline;margin:8px 1px 0}
+#list h3 small{font-size:12px;color:var(--light);font-weight:400}
+#list .drama{grid-column:1/-1;min-height:74px;height:auto;gap:12px;padding:12px 15px}
+.drama .words{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;flex:1;gap:12px}
+.drama .prompt{border-left:1px solid var(--line);padding-left:14px;color:var(--green);font-size:14px;font-weight:600}
+.prompt em{display:block;font-style:normal;font-weight:500;font-size:12px;color:var(--light);margin-bottom:3px}
+#subtitle{color:#794022;font-size:17px;font-weight:700;line-height:1.55;margin-top:5px;overflow-wrap:anywhere}
+#subtitle:empty{display:none}
+.samples{display:flex;gap:6px;margin:11px 0}
+.samples button{flex:1;border:1px solid #cfdfd6;background:#f0f6f1;color:#23584a;border-radius:10px;padding:8px 0;font-size:13px}
+.samples button:hover:enabled,.samples button.active{background:#246452;color:white;border-color:#246452}
+.samples button:disabled:not(.active){opacity:.56}
+[data-live=true] .samples,[data-expo=true] .samples{display:none}
+@media(max-width:560px){#list .drama{padding:10px;gap:9px}.drama .words{gap:5px}.drama .prompt{font-size:13px;padding-left:9px}#list h3{gap:7px}.drama .play{display:none}}
+
+#duet{padding:17px 20px;border:1px solid #d3dfd6;border-radius:18px;background:#ecf4ed;margin:12px 0 20px}
+#shows{display:flex;margin:0 0 14px}#shows button{flex:1;padding:9px 4px;font-size:14px}#beats{display:flex;gap:3px;flex-wrap:wrap;margin:14px 0}
+#beats span{flex:1;min-width:38px;font-size:12px;line-height:26px;border-bottom:3px solid #cbdcd2;color:#567064;text-align:center}
+#beats span.current{border-color:#c45222;color:#963c15;background:#fff6ec;font-weight:700}
+#armLabel{display:block;font-size:13px;margin:8px 0;color:#54695b}
+#duet h3{font-size:17px;color:#1b503f}
+#duet small{color:#765842;font-size:12px}
+#duet .row{flex-wrap:wrap}
+#duet #shortCue{display:block;margin:-5px 0 12px;font-size:14px;font-weight:600;color:#19644e}
+#cueNo{font-size:13px;color:#45695e}
+#cueLine{font-size:21px;color:#143e32;font-weight:700;letter-spacing:.03em;margin:11px 0}
+#heard{margin-top:10px;color:#445d54;font-size:13px}
+#listen,#rewind{border-radius:11px;padding:9px 14px;font-weight:600;font-size:14px}
+#listen{background:var(--green);color:white}
+#listen:disabled,#rewind:disabled{opacity:.5}
+#rewind{background:#fff9}
+#duet .privacy{margin:9px 0 0;font-size:12px;color:#5d7269}
+#expo{margin:12px 0 16px;padding:15px 19px 14px;border:1px solid #efd4ae;border-radius:18px;background:#fff2dc;color:#71380e}
+#expo h3{gap:8px}
+#expo h3 svg{color:var(--amber);width:22px;height:22px}
+#expoToggle{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;min-height:39px;padding:8px 15px;background:#954312;color:white;font-size:14px}
+#expoToggle:hover:enabled{background:#78340d}
+#expoToggle[aria-pressed=true]{background:var(--red)}
+#expoToggle[aria-pressed=true]:hover{background:#96201c}
+#expoToggle:disabled{opacity:.55}
+#expoToggle svg{width:15px;height:15px}
+.expo-settings{display:grid;grid-template-columns:1.38fr 1fr .86fr;gap:10px;margin:9px 0 10px}
+.expo-settings label{display:grid;min-width:0;gap:4px;font-size:12px;color:#785332}
+.expo-settings select{width:100%;min-width:0;min-height:35px;padding:6px 8px;border:1px solid #e7cfaf;border-radius:9px;background:var(--paper);color:var(--ink);font:600 14px system-ui}
+.expo-settings select:disabled{opacity:.78}
+#expoSpeech{grid-column:1/-1;min-width:0;margin:3px 0 10px;font-size:13px}
+#expoSpeech label{font-weight:700}
+#expoCount,#expoHelp{font-size:12px;color:#785332}
+#expoCount{font-variant-numeric:tabular-nums}
+#expoText{display:block;width:100%;resize:vertical;min-height:60px;padding:8px 11px;margin:5px 0 7px;border:1px solid #e7cfaf;border-radius:10px;color:var(--ink);background:var(--paper);font:15px/1.5 system-ui,sans-serif}
+#expoText:focus{outline:2px solid var(--amber);outline-offset:1px}
+#expoText[aria-invalid=true]{border-color:var(--red)}
+#expoHelp.warn{color:#9a291e;font-weight:600}
+#expoSay,#expoEdit{flex:none;border:1px solid #dbac76;background:var(--paper);color:#833b12;font-size:14px;min-height:36px;padding:6px 12px;border-radius:10px}
+#expoSay:enabled:hover,#expoEdit:hover{background:#ffe1b0}
+#expoSay:disabled{opacity:.55}
+#expoButtons{gap:7px}
+#expoStatus{font-size:13px;line-height:1.55;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+[data-expo=true] #expoStatus{font-weight:650}
+#expoStatus.warn,#expoWarning{color:#9a291e}
+#expoWarning{font-size:12px;margin-top:4px}
+@media(max-width:560px),(min-width:821px) and (max-width:965px){
+  #expo{padding:12px}
+  .expo-settings{gap:6px;grid-template-columns:1.4fr 1fr .82fr}
+  .expo-settings select{font-size:13px;padding:5px 3px}
+  #expoToggle{min-height:37px;padding:7px 11px}
+}
+@media(max-width:380px){
+  .expo-settings{grid-template-columns:1fr 1fr}
+  .expo-settings label:first-child{grid-column:1/-1}
+}
+@media(max-width:460px){
+  .list-head{flex-wrap:wrap}
+  .list-head .amount{width:100%;justify-content:space-between}
+}
+/* While looping, keep the face, captions and stop controls in view. */
+[data-expo=true] main.wrap{width:min(960px,94%);grid-template-columns:1fr;gap:14px;padding:16px 0}
+[data-expo=true] .console{position:static;grid-row:2;min-width:0}
+[data-expo=true] .screen{height:clamp(230px,calc(100dvh - 324px),680px)}
+[data-expo=true] :is(.games,.note,.list-head,.soundbar,#hint,#duet,#list,.expo-settings,#expoWarning,#detail){display:none}
+[data-expo=true] #notice:not(.warn){display:none}
+[data-expo=true] #expo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 16px;margin:0;padding:12px 18px}
+[data-expo=true] #expo>.between{display:contents}
+[data-expo=true] #expoButtons{grid-column:3;grid-row:1}
+[data-expo=true] #expoSpeech{grid-row:2;margin-bottom:0}
+[data-expo=true] #expo:has(#expoSpeech:not([hidden])){padding-bottom:14px}
+[data-expo=true] main:has(#expoSpeech:not([hidden])) .screen{height:clamp(170px,calc(100dvh - 485px),520px)}
+[data-expo=true] #expoStatus{text-align:center;font-size:15px}
+[data-expo=true] .readout{text-align:center;padding:14px 20px 18px;min-height:102px}
+[data-expo=true] .readout .between{justify-content:center}
+[data-expo=true] #phase{display:none}
+[data-expo=true] #caption{font-size:clamp(20px,2.5vw,26px)}
+[data-expo=true] #subtitle{font-size:clamp(17px,2vw,21px);font-weight:550;color:var(--light)}
+@media(max-width:680px){
+  [data-expo=true] main.wrap{padding:10px 0;gap:10px}
+  [data-expo=true] #expo{grid-template-columns:1fr auto;padding:10px 13px}
+  [data-expo=true] #expoButtons{grid-column:2}
+  [data-expo=true] #expoSpeech{grid-row:3}
+  [data-expo=true] #expoStatus{grid-column:1/-1;text-align:left;font-size:13px}
+  [data-expo=true] .screen{height:clamp(210px,min(90vw,100dvh - 300px),500px)}
+  [data-expo=true] .tag{left:9px;top:8px;font-size:10px;padding:4px 7px}
+  [data-expo=true] #face{top:21px}
+}
+@media(max-width:380px){
+  [data-expo=true] #expo{column-gap:5px}
+  [data-expo=true] #expoTitle svg{display:none}
+  [data-expo=true] #expoButtons button{padding-inline:7px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap row toolbar">
+    <div class="brand row">
+      <svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+        <rect width="96" height="96" rx="26" fill="#512724"/>
+        <path fill="#c23e2f" d="M0 26Q0 0 26 0H39Q30 21 0 39ZM96 26Q96 0 70 0H57Q66 21 96 39Z"/>
+        <path fill="#ff7951" d="M1 22Q4 3 23 1Q16 16 1 22ZM95 22Q92 3 73 1Q80 16 95 22Z"/>
+        <path fill="#ffe7a3" d="M48 4Q49 12 57 13Q49 14 48 22Q47 14 39 13Q47 12 48 4Z"/>
+        <g fill="#ffbd58"><circle cx="24" cy="35" r="12"/><circle cx="72" cy="35" r="12"/></g>
+        <g fill="#ac5529"><circle cx="24" cy="35" r="6"/><circle cx="72" cy="35" r="6"/></g>
+        <path fill="#ffcb70" d="M16 56C16 38 30 26 48 26S80 38 80 56C80 74 65 84 48 84S16 74 16 56Z"/>
+        <path fill="#fff1cf" d="M22 55C22 43 31 39 40 42Q48 46 56 42C65 39 74 43 74 55C74 69 61 80 48 80S22 69 22 55Z"/>
+        <g stroke="#41261e" stroke-linecap="round" fill="none">
+          <path d="M27 41Q33 33 42 38M54 43L68 39" stroke-width="7"/>
+          <path d="M30 54Q35 48 40 54" stroke-width="4.5"/>
+          <path d="M61 51v2" stroke-width="6.5"/>
+        </g>
+        <path fill="#41261e" d="M41 58Q41 55 48 55T55 58Q55 61 48 64Q41 61 41 58ZM36 63Q48 69 60 62C57 79 39 79 36 63Z"/>
+        <path fill="#fa7552" d="M42 72Q48 67 54 72Q48 77 42 72Z"/>
+      </svg>
+      <h1>毛眉齐<span>表情剧场</span></h1>
+      <div class="credits"><span>萌偶科技</span><span>上海戏剧学院</span><span>同济子豪兄</span></div>
+    </div>
+    <div class="row actions">
+      <div class="switch" role="group" aria-label="播放模式">
+        <button id="offline" aria-pressed="true"><span data-icon="screen"></span>离线预览</button>
+        <button id="real" aria-pressed="false" disabled><span data-icon="robot"></span>实机表演</button>
+      </div>
+      <button id="stop" class="row" aria-keyshortcuts="Escape"><i></i>停止<kbd>Esc</kbd></button>
+    </div>
+  </div>
+  <div id="alarm" role="alert" hidden></div>
+</header>
+<main class="wrap">
+  <div class="console">
+    <section class="stage" aria-label="目标姿态">
+      <div class="screen">
+        <svg class="flair" aria-hidden="true" viewBox="0 0 500 320" preserveAspectRatio="xMidYMid slice" fill="#ffe6ad">
+          <circle cx="16" cy="148" r="9" opacity=".38"/><circle cx="66" cy="208" r="5" opacity=".52"/>
+          <circle cx="13" cy="227" r="25" opacity=".16"/><circle cx="100" cy="45" r="12" opacity=".19"/>
+          <circle cx="450" cy="104" r="8" opacity=".55"/><circle cx="483" cy="122" r="16" opacity=".21"/>
+          <circle cx="419" cy="200" r="5" opacity=".4"/><circle cx="467" cy="258" r="21" opacity=".13"/>
+        </svg>
+        <div id="face"></div><span class="tag" id="tag">离线预览</span>
+        <button type="button" data-viewpoint title="切换仿真视角，不改变实机动作" aria-label="切换仿真视角">
+          <svg viewBox="0 0 22 18" width="18" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 6C-4 9 2 14 11 14s15-5 6-8M8 11l3 3-3 3"/><circle cx="11" cy="6" r="3.5"/>
+          </svg><span>正面</span>
+        </button>
+      </div>
+      <div id="progress"><div></div></div>
+      <div class="readout" aria-live="polite">
+        <div class="row between"><h2 id="caption">今天想看什么表情？</h2><strong id="phase"></strong></div>
+        <p id="detail">选一段表演，或和毛眉齐玩一局。</p>
+        <div id="subtitle"></div>
+        <div class="samples" role="group" aria-label="仿真试演">
+          <button data-sample="wave" disabled>波浪眉</button>
+          <button data-sample="giggle" disabled>憋笑</button>
+          <button data-sample="queen" disabled>委屈</button>
+          <button data-sample="no" disabled>摇头</button>
+        </div>
+        <div id="notice">正在读取剧场状态…</div>
+      </div>
+    </section>
+    <section class="games" aria-label="互动游戏">
+      <article class="game">
+        <div class="row"><span data-icon="question"></span><h3>问问小熊</h3></div>
+        <p id="askText" aria-live="polite">心里想个问题，小熊随机点头或摇头。</p>
+        <button id="ask" disabled>听它回答<span data-icon="arrow"></span></button>
+      </article>
+      <article class="game guess">
+        <div class="row"><span data-icon="dice"></span><h3>猜猜看</h3><span id="score">猜中 0 / 0</span></div>
+        <p id="guessText" aria-live="polite">猜你面前的小熊往哪边看。按你的左右选。</p>
+        <div class="row"><button id="left" disabled>← 左边</button><button id="right" disabled>右边 →</button></div>
+      </article>
+    </section>
+    <p class="note">动画按 11 路舵机目标角度绘制。点画面右上角切换视角。</p>
+  </div>
+  <section aria-label="表演单">
+    <div class="list-head row between">
+      <h2>表演单 <span id="count">…</span></h2>
+      <div class="amount row">动作幅度
+        <div class="switch" role="group" aria-label="动作幅度">
+          <button id="soft" aria-pressed="false">轻柔 75%</button>
+          <button id="full" aria-pressed="true">标准 100%</button>
+        </div>
+      </div>
+    </div>
+    <div class="soundbar"><label>配音 <select id="sound">
+      <option value="auto">Q1 扬声器</option><option value="mute">静音</option>
+    </select></label><span id="audioHint"></span></div>
+    <p id="hint">点选后预览一次，实机保持静止。</p>
+    <section id="expo" aria-labelledby="expoTitle">
+      <div class="row between">
+        <h3 class="row" id="expoTitle"><span data-icon="repeat"></span>展会模式</h3>
+        <div id="expoButtons" class="row">
+          <button id="expoEdit" aria-controls="expoSpeech" aria-expanded="false" hidden>改台词</button>
+          <button id="expoToggle" aria-pressed="false" disabled><span id="expoIcon"></span><span id="expoAction">开始循环</span></button>
+        </div>
+      </div>
+      <div class="expo-settings">
+        <label>表情单<select id="expoSet">
+          <option value="featured">展会精选 · 12 段</option>
+          <option value="all">全部表情 · 17 段</option>
+        </select></label>
+        <label>播放顺序<select id="expoOrder">
+          <option value="shuffle">随机不重复</option>
+          <option value="sequence">按表演单</option>
+        </select></label>
+        <label>段间休息<select id="expoGap">
+          <option value="2" selected>2 秒</option><option value="5">5 秒</option>
+          <option value="10">10 秒</option><option value="20">20 秒</option><option value="30">30 秒</option>
+        </select></label>
+      </div>
+      <div id="expoSpeech">
+        <div class="row between">
+          <label for="expoText">小熊台词</label>
+          <span id="expoCount"></span>
+        </div>
+        <textarea id="expoText" rows="2" placeholder="欢迎来到展台，我是毛眉齐！" aria-describedby="expoHelp expoCount" autocomplete="off"></textarea>
+        <div class="row between">
+          <p id="expoHelp">每行一句，按行循环。留空用原台词。</p>
+          <button id="expoSay" disabled>预览这句</button>
+        </div>
+      </div>
+      <p id="expoStatus" role="status"></p>
+      <p id="expoWarning" hidden>包含影视片段，部分原声含粗口。</p>
+    </section>
+    <section id="duet" aria-label="双人接戏">
+      <div id="shows" class="switch" role="group" aria-label="选择剧目">
+        <button id="maShow" aria-pressed="true">马国成上堂</button>
+        <button id="kxShow" aria-pressed="false">大清第一巴图鲁</button>
+      </div>
+      <div class="row between"><h3 id="showTitle">马国成上堂</h3><span id="cueNo"></span></div>
+      <small id="credits">你演传令官、同僚和人群，小熊演马国成。原声含粗口。</small>
+      <div id="beats" aria-label="七段戏"><span>传唤</span><span>鼓劲</span><span>提气</span><span>甩辫</span><span>起哄</span><span>指骂</span><span>喝彩</span></div>
+      <p id="cueLine" aria-live="polite"></p>
+      <small id="shortCue"></small>
+      <label id="armLabel"><input id="arms" type="checkbox" disabled> 上肢联动 · 仅在站稳、双臂周围留空且有人看护时勾选</label>
+      <label style="display:block;margin:8px 0"><input id="steps" type="checkbox" disabled> 马国成上场小步 · 双脚须自由站地，四周和线缆留空</label>
+      <div class="row"><button id="listen" disabled>开麦搭戏</button><button id="rewind">从头开始</button></div>
+      <p id="heard" aria-live="polite">看到「正在听」后念台词，抓住关键词即可，少说几个字也能接戏。</p>
+      <p class="privacy">轮到你时持续收音，停顿或说错都可以接着说。小熊表演时关闭麦克风。经局域网送到 Q1 的 RK3576 识别，不保存录音。按 Esc 停止。</p>
+    </section>
+    <div id="list"></div>
+    <p class="note">时长仅含表演动作。实机启动前有准备时间，停止按钮不能代替硬件断电。</p>
+  </section>
+</main>
+<script>
+/* 毛眉齐 · 11 路舵机仿真。观察者左侧对应小熊自身的 X、W、S、U。 */
+(() => {
+  'use strict';
+  const mounted = new WeakMap();
+  const density = 2, width = 420, height = 400, origin = 171;
+  const tau = 2 * Math.PI;
+  let textures;
+
+  // 只在首次绘制时生成绒毛、布料和光照。动画帧只需组合各个关节。
+  function randomSource(seed) {
+    return () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  }
+  function layer(x,y,w,h,paint) {
+    const canvas = document.createElement('canvas');
+    canvas.width = w*density;
+    canvas.height = h*density;
+    const ctx = canvas.getContext('2d',{willReadFrequently:true});
+    ctx.scale(density,density);
+    ctx.translate(-x,-y);
+    paint(ctx);
+    return {canvas,x,y,w,h};
+  }
+  function place(ctx,part,x=0,y=0,angle=0,sx=1,sy=1) {
+    ctx.save();
+    ctx.translate(x,y);
+    if (angle) ctx.rotate(angle);
+    ctx.scale(sx,sy);
+    ctx.drawImage(part.canvas,part.x,part.y,part.w,part.h);
+    ctx.restore();
+  }
+  function shape(ctx,d,color) {
+    ctx.fillStyle=color;
+    ctx.fill(new Path2D(d));
+  }
+  function oval(ctx,x,y,rx,ry,fill,angle=0) {
+    ctx.beginPath();
+    ctx.ellipse(x,y,rx,ry,angle,0,tau);
+    ctx.fillStyle=fill;
+    ctx.fill();
+  }
+  function gradient(g,stops) {
+    for (const [t,c] of stops) g.addColorStop(t,c);
+    return g;
+  }
+  function radial(ctx,x,y,r,stops) {
+    return gradient(ctx.createRadialGradient(x,y,0,x,y,r),stops);
+  }
+  function wash(ctx,x,y,rx,ry,color,angle=0) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.scale(rx,ry);
+    oval(ctx,0,0,1,1,radial(ctx,0,0,1,[[0,color],[1,color.slice(0,7)+'00']]));
+    ctx.restore();
+  }
+
+  // 可平铺的长短绒高度场。用坡向计算明暗，绒毛末端打破几何轮廓。
+  function fleece() {
+    const size=512, mask=size-1, rand=randomSource(12123);
+    const field=new Float32Array(size*size);
+    for (const [step,strength] of [[64,.35],[32,.47],[16,.52],[8,.39],[4,.18],[2,.09],[1,.035]]) {
+      const n=size/step, grid=Float32Array.from({length:n*n},()=>rand()*2-1);
+      for (let y=0;y<size;y++) {
+        const a=Math.floor(y/step)*n, b=(a+n)%grid.length;
+        let v=y%step/step;
+        v=v*v*(3-2*v);
+        for (let x=0;x<size;x++) {
+          const i=Math.floor(x/step), j=(i+1)%n;
+          let u=x%step/step;
+          u=u*u*(3-2*u);
+          field[y*size+x]+=strength*((grid[a+i]*(1-u)+grid[a+j]*u)*(1-v)+(grid[b+i]*(1-u)+grid[b+j]*u)*v);
+        }
+      }
+    }
+    function at(x,y) {return field[(y&mask)*size+(x&mask)];}
+    // 将短毛拧成小卷，保留每一簇的受光边缘。
+    const curls=new Float32Array(field.length);
+    for (let y=0;y<size;y++) for (let x=0;x<size;x++) {
+      const u=x+Math.round(5*at(x+61,y-27)), v=y+Math.round(5*at(x-173,y+153));
+      const strand=at(u+32,v);
+      curls[y*size+x]=at(u,v)+.35*Math.cos(4.8*strand)+.14*Math.cos(7*at(u,v-95));
+    }
+    return function texture(ctx,seed,depth=1) {
+      const w=ctx.canvas.width,h=ctx.canvas.height;
+      const pixels=ctx.getImageData(0,0,w,h), data=pixels.data, base=data.slice();
+      for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
+        const k=((y+seed)&mask)*size+((x+3*seed)&mask);
+        const z=curls[k], grain=rand()-.5;
+        const dx=Math.round(depth*(6*at(x+seed,y)+grain*2.6));
+        const dy=Math.round(depth*(6*at(x,y+seed)+(rand()-.5)*2.6));
+        const u=x+dx,v=y+dy;
+        if (u<0||u>=w||v<0||v>=h) continue;
+        const i=(y*w+x)*4, j=(v*w+u)*4;
+        data[i+3]=base[j+3];
+        if (!data[i+3]) continue;
+        const slope=z-curls[(k-2*size-1)&(curls.length-1)];
+        const light=(.19*z+.27*slope+.075*grain)*depth;
+        for (let ch=0;ch<3;ch++) {
+          const value=base[j+ch];
+          data[i+ch]=value+(value*.56+30)*light;
+        }
+      }
+      ctx.putImageData(pixels,0,0);
+    };
+  }
+
+  function build() {
+    const fur=fleece();
+    const torso=layer(-195,70,390,178,c=>{
+      // 绒布背心、白色关节罩、铝合金肩轴。肩关节不跟着脖子转。
+      oval(c,0,140,46,74,'#1f2324');
+      oval(c,0,218,98,112,radial(c,-38,190,135,[[0,'#ad7c53'],[.58,'#865b39'],[1,'#48291c']]));
+      oval(c,0,246,58,73,radial(c,-12,220,87,[[0,'#f1eee4'],[1,'#a49480']]));
+      for(const side of [-1,1]){
+        c.save(); c.scale(side,1);
+        oval(c,120,227,42,66,'#8e603f',-.27);
+        wash(c,100,212,40,65,'#271714c1');
+        c.restore();
+      }
+      wash(c,0,144,130,68,'#1b100de0');
+      fur(c,102,1);
+      for(const side of [-1,1]){
+        c.save();c.scale(side,1);
+        const metal=gradient(c.createLinearGradient(71,118,134,167),[[0,'#545958'],[.24,'#c3d2d8'],[.37,'#f4f7f7'],[.48,'#9cadb7'],[.64,'#5d707e'],[1,'#243347']]);
+        oval(c,100,144,33,45,metal,-.29);
+        oval(c,106,152,30,42,'#43494e',-.29);
+        oval(c,110,159,29,43,radial(c,115,129,72,[[0,'#fafdfc'],[.62,'#c9d8dc'],[.84,'#aebec6'],[1,'#687e8c']]),-.29);
+        oval(c,112,162,25,37,radial(c,118,124,85,[[0,'#f4f8f7'],[.75,'#c6d2d5'],[1,'#98acb6']]),-.29);
+        wash(c,114,131,17,4,'#ffffffec',-.3);
+        c.restore();
+      }
+    });
+    const sleeve=layer(-56,-35,112,96,c=>{
+      shape(c,'M-43 -7 Q-23 -1 -16 7 Q2 11 20 -10 L29 -17 Q44 1 46 55 H-45Z',
+        radial(c,22,1,76,[[0,'#b78353'],[.6,'#704831'],[1,'#382117']]));
+      fur(c,66,1.05);
+    });
+    const ear=layer(-61,-66,122,132,c=>{
+      oval(c,0,0,43,53,radial(c,-15,-38,90,[[0,'#c89668'],[.38,'#956442'],[.85,'#65412c'],[1,'#382218']]));
+      wash(c,4,5,36,47,'#341d12fc');
+      wash(c,9,14,29,43,'#2c180dfa');
+      wash(c,-8,-42,29,14,'#ffe4b271',-.32);
+      fur(c,94,1.35);
+    });
+    const head=layer(-166,-168,332,331,c=>{
+      const outline='M0 -146 C88 -146 148 -87 148 1 C148 89 85 144 0 144 C-85 144 -148 89 -148 1 C-148 -87 -88 -146 0 -146Z';
+      shape(c,outline,radial(c,-33,-108,243,[[0,'#c49a72'],[.29,'#ac7b52'],[.64,'#936341'],[.87,'#714729'],[1,'#482b1b']]));
+      c.save();
+      c.clip(new Path2D(outline));
+      wash(c,0,-146,130,31,'#ffefd5a1');
+      wash(c,119,-75,55,80,'#ffecbd68',-.7);
+      wash(c,-129,-72,55,89,'#ffe7c44d',.65);
+      wash(c,0,135,156,42,'#25160ea9');
+      c.restore();
+      fur(c,13,1.18);
+    });
+    const mask=layer(-140,-135,280,276,c=>{
+      shape(c,'M-120 -24 Q-118 -85 -62 -82 Q-27 -80 -17 -99 Q-8 -115 0 -118 Q10 -115 20 -99 Q29 -82 53 -82 C99 -86 125 -63 120 -12 Q118 41 74 58 Q43 111 0 113 Q-44 110 -74 58 Q-122 39 -120 -24Z',
+        radial(c,-21,-63,184,[[0,'#f5f4ee'],[.56,'#dedbd1'],[.82,'#c1b6a5'],[1,'#958474']]));
+      wash(c,0,60,114,64,'#664f3790');
+      wash(c,0,-36,118,43,'#5c4e4066');
+      for(const side of [-1,1]){
+        wash(c,side*88,9,32,47,'#fffdf880');
+        wash(c,side*44,-4,28,24,'#5a4a40b9');
+      }
+      fur(c,195,.72);
+    });
+    const eye=layer(-29,-25,58,50,c=>{
+      oval(c,0,0,17.6,16,'#342721cc',.21);
+      oval(c,0,0,16.7,15.3,'#0f1015',.19);
+      fur(c,77,.68);
+      oval(c,0,0,15.6,14.1,radial(c,-4,-6,22,[[0,'#222939'],[.44,'#0c111e'],[.83,'#060912'],[1,'#252225']]),.19);
+      oval(c,1,1,11,11,'#07091898');
+      wash(c,-7,-6,7,4,'#839bc873',-.83);
+      oval(c,-5.5,-6.6,1.8,1.5,'#e4f3ffde',-.69);
+      oval(c,-1,-7,1,.8,'#c9e4febb');
+      oval(c,6,7,.9,.7,'#94adc899');
+    });
+    const brows=[browLayer(180),browLayer(71)];
+    // 下巴带有向后翻卷的浅色绒边，绒边与口腔的暗面分层。
+    const chin=layer(-86,-40,172,98,c=>{
+      shape(c,'M-68 -16 Q-59 -34 0 -29 Q59 -34 68 -16 C76 11 40 43 0 43 C-40 43 -76 11 -68 -16Z',
+        radial(c,-12,21,76,[[0,'#ded8ca'],[.55,'#c1b6a5'],[1,'#675440']]));
+      wash(c,0,-5,82,37,'#231616b0');
+      wash(c,0,4,62,23,'#20171695');
+      wash(c,1,36,44,10,'#fff7dc47');
+      fur(c,49,.86);
+    });
+    const muzzle=layer(-104,-6,208,149,c=>{
+      shape(c,'M-80 69 C-83 23 -45 7 0 7 C45 7 83 23 80 69 Q78 89 0 99 Q-78 89 -80 69Z',
+        radial(c,-15,31,98,[[0,'#fffdf5'],[.7,'#e8e6db'],[1,'#ad9b85']]));
+      fur(c,125,.64);
+    });
+    const cheeks=[23,128].map(seed=>layer(-12,-112,116,145,c=>{
+      // 以鼻下中缝为原点。外缘随嘴角牵引，内端留在鼻子下方。
+      shape(c,'M-3 -38 Q-3 -66 14 -78 C53 -89 89 -63 83 -28 Q80 -5 64 3 C46 13 23 10 0 0 Q-4 -3 -3 -38Z',
+        radial(c,31,-54,79,[[0,'#fffef6'],[.58,'#eae6db'],[.87,'#cec4b4'],[1,'#a49480']]));
+      wash(c,31,9,52,13,'#604d393f');
+      fur(c,seed,.76);
+    }));
+    return {torso,sleeve,ear,head,mask,eye,brows,chin,muzzle,cheeks,nose:noseLayer()};
+  }
+
+  // 单眉的局部坐标：从眉心向外为 +x，向下为 +y，左右共用一套机构。
+  // 轴心、力臂和转角比例由实拍近似，单位是画布坐标和弧度，不是实机尺寸。
+  const browRig = {
+    railX:21, pivotX:112, pivotY:-64, radius:8, turn:0.73, grip:28,
+    rise:20, fall:26
+  };
+  function browCurve(inner,outer){
+    const r=browRig;
+    const slide=Math.max(-50,Math.min(40,inner-100));
+    const y0=r.pivotY-(slide>=0?r.rise*slide/40:r.fall*slide/50);
+    const theta=r.turn*Math.max(-1,Math.min(1,(outer-100)/70));
+    // 外侧夹头向眉心伸出，夹点沿圆弧走，夹持方向随旋钮转动。
+    const ux=Math.cos(theta), uy=-Math.sin(theta);
+    const x3=r.pivotX-r.radius*ux, y3=r.pivotY-r.radius*uy;
+    // 三次贝塞尔模拟柔性眉条。内端可随弯曲摆动，外端切线锁定到旋钮。
+    return [
+      [r.railX,y0],
+      [r.railX+(x3-r.railX)*.34,y0+(y3-y0)*.29],
+      [x3-r.grip*ux,y3-r.grip*uy],
+      [x3,y3]
+    ];
+  }
+
+  // 在眉条的弦坐标系里采样绒毛，令纹理、轮廓与投影一起沿曲线连续变形。
+  // 转头仅改变投影，不能改变滑轨位置或驱动旋钮。
+  function drawBrow(c,tex,side,inner,outer,sin,cos,nod){
+    const curve=browCurve(inner,outer);
+    const points=curve.map(([x,y])=>{
+      const depth=125-(x-browRig.railX)*.40;
+      return [side*x*cos+depth*sin,y+(depth-side*x*sin)*nod];
+    });
+    const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=points;
+    const span=side*(x3-x0);
+    // 用整数像素列作画，避免斜切纹理时的透明接缝。复用画布，左右可独立弯曲。
+    const strip=tex.strip, b=strip.ctx, scale=density;
+    if(tex.inner!==inner || tex.outer!==outer || tex.nod!==nod || tex.sin!==sin){
+      b.clearRect(0,0,strip.width,strip.height);
+      const step=1/(scale*span);
+      let t=0;
+      for(let i=0;i<strip.width;i++){
+        const u=(i+.5-strip.width/2)/(scale*span)+.5;
+        if(u<-.29 || u>1.29)continue;
+        // x(t) 单调，用牛顿法反解投影后每一列在眉条上的位置。
+        t=Math.min(1,t+step);
+        for(let j=0;j<2;j++){
+          const v=1-t;
+          const x=v*v*v*x0+3*v*v*t*x1+3*v*t*t*x2+t*t*t*x3;
+          const dx=3*(v*v*(x1-x0)+2*v*t*(x2-x1)+t*t*(x3-x2));
+          t=Math.max(0,Math.min(1,t+(x0+u*(x3-x0)-x)/dx));
+        }
+        const v=1-t;
+        const y=v*v*v*y0+3*v*v*t*y1+3*v*t*t*y2+t*t*t*y3;
+        const dy=3*(v*v*(y1-y0)+2*v*t*(y2-y1)+t*t*(y3-y2));
+        const dx=3*(v*v*(x1-x0)+2*v*t*(x2-x1)+t*t*(x3-x2));
+        const slope=Math.max(-1.2,Math.min(1.2,dy/Math.abs(dx)));
+        const edge=u<0?u:Math.max(0,u-1);
+        const h=.83*Math.hypot(1,slope*.72);
+        const src=tex.canvas.width/2+(u-.5)*scale*92;
+        // 超出夹点的绒毛延续末端切线，靠近边缘逐渐收短。
+        const py=scale*(y+168+edge*span*slope*.62);
+        b.drawImage(tex.canvas,src,0,1,tex.canvas.height,
+          i,py+tex.y*scale*h,1,tex.canvas.height*h);
+      }
+      Object.assign(tex,{inner,outer,nod,sin});
+    }
+    c.save();
+    c.translate((x0+x3)/2,-168);
+    c.scale(side,1);
+    c.drawImage(strip,-strip.width/(2*scale),0,strip.width/scale,strip.height/scale);
+    c.restore();
+  }
+
+  // 眉毛的内端统一画在纹理左侧。
+  function browLayer(seed) {
+    const tex=layer(-81,-53,162,129,c=>{
+      const rand=randomSource(seed);
+      wash(c,0,12,70,34,'#20140cb5');
+      wash(c,2,9,63,27,'#0f0a09ed');
+      shape(c,'M-54 7 Q-54 -12 -31 -16 Q-16 -20 0 -16 Q18 -13 41 -11 Q54 -8 52 6 Q50 20 32 16 Q13 16 -2 11 Q-21 8 -40 17 Q-54 20 -54 7Z',
+        radial(c,-22,-19,63,[[0,'#594130'],[.6,'#251816'],[1,'#191315']]));
+      c.lineCap='round';
+      for (let i=0;i<7800;i++) {
+        const u=rand()*2-1, x=53*u;
+        const span=16*Math.sqrt(1-u**8);
+        const y=4-3*Math.cos(u*3.1+.59)+(rand()*2-1)*span;
+        const endX=x-2+5*u+(rand()-.5)*14;
+        const endY=y-2-4*rand()+(rand()-.5)*11;
+        const sun=Math.max(0,Math.min(1,(-endY-2)/23));
+        const warm=rand()*36+sun*rand()*77;
+        c.strokeStyle='rgba('+Math.round(15+warm)+','+Math.round(15+warm*.96)+','+Math.round(16+warm*.92)+','+(.16+.42*rand())+')';
+        c.lineWidth=.18+.7*rand();
+        c.beginPath();
+        c.moveTo(x,y);
+        c.quadraticCurveTo(x-3+rand()*6,y-6+rand()*4,endX,endY);
+        c.stroke();
+      }
+      wash(c,-25,-16,35,12,'#ffdfb52c',-.2);
+    });
+    const strip=document.createElement('canvas');
+    strip.width=188*density;
+    strip.height=200*density;
+    strip.ctx=strip.getContext('2d');
+    tex.strip=strip;
+    return tex;
+  }
+
+  function noseLayer() {
+    return layer(-55,-10,110,96,c=>{
+      wash(c,1,44,53,42,'#491d10bd');
+      wash(c,4,48,42,29,'#2b1009cf');
+      const contour=new Path2D('M-40 23 C-40 3 -23 -1 -3 -1 C17 -1 41 3 41 24 C41 43 22 56 9 63 Q0 68 -10 62 C-28 51 -40 39 -40 23Z');
+      c.clip(contour);
+      c.fillStyle=radial(c,-7,4,62,[[0,'#465367'],[.39,'#222c38'],[.68,'#0f151e'],[.92,'#080910'],[1,'#242021']]);
+      c.fill(contour);
+      wash(c,-5,9,28,10,'#d5ebff85',-.07);
+      wash(c,4,7,10,5,'#eeffff80',.43);
+      wash(c,-34,23,7,19,'#bed0fa3a',.28);
+      wash(c,23,15,18,9,'#bdd8ff2b',.41);
+      const rand=randomSource(37);
+      for (let i=0;i<4500;i++) {
+        const x=rand()*85-43,y=rand()*68;
+        c.strokeStyle=i%2?'#0504072b':'#cde6ff11';
+        c.lineWidth=.24+.38*rand();
+        c.beginPath();
+        c.moveTo(x,y);
+        c.quadraticCurveTo(x+rand()-.5,y+.7,x+1.5*(rand()-.5),y+rand()*2);
+        c.stroke();
+      }
+    });
+  }
+
+  // 斜侧实拍估计的投影参数，单位为画布像素。M 使用剧场角度，40 闭、160 开。
+  // 下颌上缘绕横轴向下、向后转。正面能看到的绒边随之变窄。
+  function mouthRig(A,U,M,sin,nod) {
+    const jaw=Math.max(0,Math.min(1,(M-40)/120));
+    const angle=.82*jaw;
+    const drop=36*Math.sin(angle);
+    const retreat=44*(1-Math.cos(angle))+10*Math.sin(angle);
+    const seam=[17*sin,108+7*nod];
+    const hinge=[seam[0]-(13+retreat)*sin, seam[1]+4+drop-retreat*nod];
+    const rim=45-drop-4*jaw;
+    const corners=[U-120,90-A].map((delta,i)=>{
+      const side=i?1:-1;
+      // 开口时只允许上提。两侧舵机独立，保留单边挑嘴的幅度差。
+      const a=Math.max(-1,Math.min(1,delta/46));
+      const pull=jaw>0?Math.max(0,a):a;
+      const lift=(pull>0?15:9)*pull;
+      const width=1-.84*side*sin+.046*pull;
+      return {side,width,lift,x:seam[0]+side*66*width,y:seam[1]+4-lift};
+    });
+    return {jaw,drop,retreat,seam,hinge,rim,corners};
+  }
+
+  function mouth(c,t,A,U,M,sin,nod) {
+    const {jaw,seam:[sx,sy],hinge:[hx,hy],rim,corners}=mouthRig(A,U,M,sin,nod);
+    const [l,r]=corners;
+    // 下颌根部始终埋在两颊内。只有前缘翻入阴影，不能把整块绒毛压扁。
+    const chinX=(l.x+r.x)*.5+(hx-sx)*.40, chinY=hy+rim-43;
+    const tilt=(r.y-l.y)*.003;
+    place(c,t.chin,chinX,chinY,tilt,(r.x-l.x)/131,1);
+    wash(c,hx,hy,65,17,'#1e1511cc',tilt);
+    // 口缝两端压在上唇绒毛下。闭口呈浅双弧，张开后下缘向中央收成圆弧。
+    const open=new Path2D();
+    open.moveTo(l.x,l.y-10);
+    open.quadraticCurveTo(sx,57,r.x,r.y-10);
+    open.lineTo(r.x,r.y+2);
+    for(const {side:s,lift,x,y} of [r,l]){
+      const a=[x-s*(8+jaw*5),y+8+jaw*13];
+      const b=[hx+(x-hx)*.57,hy+(1-jaw)*14-lift*.16];
+      if(s===1)open.bezierCurveTo(...a,...b,hx,hy);
+      else open.bezierCurveTo(...b,...a,x,y+2);
+    }
+    open.closePath();
+    c.fillStyle=gradient(c.createLinearGradient(0,95,0,hy+7),[[0,'#1d1510'],[.54,'#09070b'],[1,'#151117']]);
+    c.fill(open);
+    place(c,t.muzzle,-36*sin,0,0,1-.10*sin*sin,1);
+    for(const [i,{side,width,lift}] of corners.entries()){
+      c.save();
+      // 在唇缝处固定内端，用剪切牵起外端，鼻头和鼻下缝不会跟着转动。
+      c.transform(side*width,-lift/64,0,1-lift*.004,sx,sy);
+      place(c,t.cheeks[i]);
+      c.restore();
+    }
+    c.beginPath();
+    c.moveTo(44*sin,87+17*nod);
+    c.quadraticCurveTo(26*sin,100+10*nod,sx,sy);
+    c.lineWidth=2.1;
+    c.strokeStyle='#38251adb';
+    c.stroke();
+    place(c,t.nose,49*sin,28+18*nod,-.06*sin,1-.38*sin*sin,1);
+  }
+
+  function render(c,t,pose,view) {
+    const {F=100,W=100,G=100,S=100,A=90,U=120,M=40,E=110,X=50,D=75,P=90}=pose;
+    const yaw=Math.max(-.65,Math.min(.65,(P-90)*.014+view));
+    const pitch=(75-D)*.015;
+    const sin=Math.sin(yaw),cos=Math.cos(yaw),nod=Math.sin(pitch);
+    c.clearRect(-width/2,-origin,width,height);
+    place(c,t.torso);
+    for(const s of [-1,1]) place(c,t.sleeve,s*119,187,-s*.13,s);
+    wash(c,12*sin,135+nod*35,144,55,'#231912bb');
+    c.save();
+    c.translate(17*sin,16*nod);
+    for(const [s,bend] of [[-1,X-50],[1,110-E]]){
+      const fold=Math.sin(bend*Math.PI/120);
+      place(c,t.ear,s*(117*cos+12*fold)-53*sin,-95+46*fold-57*nod,
+        s*(.31+.8*fold),-s*(1-.15*s*sin),1-.34*fold);
+    }
+    place(c,t.head);
+    // Receding cheek is foreshortened. Keep the cap of white fur on the skull.
+    c.save();
+    c.clip(new Path2D('M0 -145C91 -145 148 -81 148 0C148 89 85 144 0 144C-85 144 -148 89 -148 0C-148 -81 -88 -145 0 -145Z'));
+    place(c,t.mask,77*sin,87*nod,-sin*nod*.45,cos,Math.cos(pitch));
+    c.restore();
+    for (const [i,s,inside,outside] of [[0,-1,W,S],[1,1,F,G]]) {
+      const ex=s*45*cos+124*sin,ey=-4+nod*(131-s*45*sin);
+      place(c,t.eye,ex,ey,.01,-s*(1-.32*s*sin),1);
+      drawBrow(c,t.brows[i],s,inside,outside,sin,cos,nod);
+    }
+    c.translate(136*sin,135*nod);
+    c.rotate(-sin*nod*.55);
+    c.scale(.35+.65*cos,Math.cos(pitch));
+    wash(c,-16*sin,66,107,75,'#4b3522be');
+    mouth(c,t,A,U,M,sin,nod);
+    c.restore();
+  }
+
+  window.drawBear=function drawBear(el,pose={}) {
+    let state=mounted.get(el);
+    if(!state){
+      const canvas=document.createElement('canvas');
+      canvas.width=width*density;
+      canvas.height=height*density;
+      canvas.setAttribute('role','img');
+      canvas.setAttribute('aria-label','毛眉齐 11 路舵机表情仿真');
+      canvas.style.cssText='display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom';
+      const ctx=canvas.getContext('2d');
+      ctx.scale(density,density);
+      ctx.translate(width/2,origin);
+      textures ||= build();
+      el.replaceChildren(canvas);
+      state={ctx,view:0};
+      const control=el.parentElement.querySelector('[data-viewpoint]');
+      if(control){
+        // Camera orbit is local. Never feed a view angle into servo targets.
+        control.onclick=()=>{
+          const views=[0,.38,-.38];
+          const index=(views.indexOf(state.target||0)+1)%views.length;
+          const from=state.view, start=performance.now();
+          state.target=views[index];
+          control.querySelector('span').textContent=['正面','左侧','右侧'][index];
+          cancelAnimationFrame(state.animation);
+          function orbit(now){
+            const t=Math.min(1,Math.max(0,(now-start)/320));
+            state.view=from+(state.target-from)*t*t*(3-2*t);
+            render(ctx,textures,state.pose,state.view);
+            if(t<1)state.animation=requestAnimationFrame(orbit);
+          }
+          state.animation=requestAnimationFrame(orbit);
+        };
+      }
+      mounted.set(el,state);
+    }
+    state.pose=pose;
+    render(state.ctx,textures,pose,state.view);
+  };
+  // 离线机构演示共用渲染器的几何模型，无需连接实机。
+  window.drawBear.mouthRig = mouthRig;
+  window.drawBear.brow = Object.freeze({curve:browCurve, rig:Object.freeze(browRig), width, height, origin});
+})();
+
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+</script>
+<script>
+// One active microphone per page. The recognizer returns text and a decision, never a motion.
+const duet={token:null,turn:0,epoch:0,listening:false,performing:false,stream:null,processor:null,heartbeat:null,next:null};
+const scripts={
+ ma:{name:'马国成上堂',bear:'马国成',credits:'你演传令官、同僚和人群，小熊演马国成。原声含粗口。',ids:['ma_in','ma_cheer','ma_tom','ma_call','ma_end'],beats:['传唤','鼓劲','提气','甩辫','起哄','指骂','喝彩']},
+ kx:{name:'大清第一巴图鲁',bear:'康熙',credits:'你分饰弘历和王爷，小熊演康熙。轮到你时，按角色念出提示。',ids:['kx_first','kx_ask','kx_mercy','kx_stop','kx_hunt','kx_right','kx_why','kx_hero'],beats:['插话','问话','慈悲','喝止','考问','是非','追问','封赏']}
+};
+let playbill=scripts.ma,scriptIds=playbill.ids;
+function chooseShow(key){
+ if(busy() || duet.token)return;
+ endDuet('看到「正在听」后念台词。',true);
+ playbill=scripts[key];scriptIds=playbill.ids;
+ for(const id in scripts)$(id+'Show').setAttribute('aria-pressed',id===key);
+ $('showTitle').textContent=playbill.name;
+ $('credits').textContent=playbill.credits;
+ $('beats').replaceChildren(...playbill.beats.map(b=>{const n=document.createElement('span');n.textContent=b;return n}));
+ $('beats').setAttribute('aria-label',playbill.beats.length+'段戏');
+ resetView();controls();
+}
+for(const id in scripts)$(id+'Show').onclick=()=>chooseShow(id);
+function cueView(){
+  for(const id in scripts)$(id+'Show').disabled=busy()||!!duet.token;
+  const s=scenes.get(scriptIds[duet.turn]);
+  const reaction=duet.performing && !!s?.original;
+  const beat=playbill===scripts.ma?[1,2,3,5,7][duet.turn]+(reaction?1:0):duet.turn+1;
+  $('cueNo').textContent=s ? beat+' / '+playbill.beats.length+'　'+(reaction?playbill.bear:s.role) : '全场结束';
+  [...$('beats').children].forEach((el,i)=>el.classList.toggle('current',i+1===beat));
+  if(!reaction)$('cueLine').textContent=s ? '「'+s.cue+'」' : '谢幕！再来一遍？';
+  $('shortCue').textContent=reaction?'小熊表演中，麦克风已关闭':s?'也可以说「'+s.short+'」':'';
+  if(!live || !info?.upperAvailable)$('arms').checked=false;
+  $('arms').disabled=!live || !info?.upperAvailable || busy() || !!duet.token;
+  if(playbill!==scripts.ma || ![0,1].includes(duet.turn) || !$('arms').checked || !info?.stepsAvailable)$('steps').checked=false;
+  $('steps').disabled=playbill!==scripts.ma || ![0,1].includes(duet.turn) || $('arms').disabled || !$('arms').checked || !info?.stepsAvailable;
+  $('listen').textContent=duet.listening?'停止收音':duet.performing?'小熊接戏中':!s?'再演一次':duet.turn?'继续接戏':'开麦搭戏';
+  $('listen').disabled=!duet.listening && (busy() || !info?.asrReady || !scenes.size || !!duet.next);
+  $('rewind').disabled=!!(own || preview || stopping || info?.busy);
+}
+function micOff(){
+  clearInterval(duet.heartbeat);duet.heartbeat=null;
+  if(duet.mute){duet.mute.disconnect();duet.mute=null}
+  if(duet.processor){
+    duet.processor.onaudioprocess=null;
+    duet.processor.disconnect();
+    duet.processor=null;
+  }
+  duet.stream?.getTracks().forEach(t=>t.stop());
+  duet.stream=null;
+}
+function endDuet(note,reset=false,release=true){
+  const token=duet.token;duet.token=null;
+  if(token && release)api('/release',{token},8500).catch(()=>notice('请检查候场状态',true));
+  duet.epoch++;
+  micOff();
+  clearTimeout(duet.next);
+  duet.next=null;duet.listening=false;duet.performing=false;
+  if(reset)duet.turn=0;
+  if(note)$('heard').textContent=note;
+}
+function encodePCM(frames,rate){
+  const ratio=rate/16000, len=Math.floor(frames.length/ratio);
+  const bytes=new DataView(new ArrayBuffer(len*2));
+  for(let i=0;i<len;i++){
+    const a=Math.floor(i*ratio),b=Math.floor((i+1)*ratio);
+    let value=0;
+    for(let j=a;j<b;j++)value+=frames[j];
+    bytes.setInt16(i*2,Math.round(Math.max(-1,Math.min(1,value/(b-a)))*32767),true);
+  }
+  let str='',u=new Uint8Array(bytes.buffer);
+  for(let i=0;i<u.length;i+=8192)str+=String.fromCharCode(...u.subarray(i,i+8192));
+  return btoa(str);
+}
+async function listenCue(){
+  if(duet.listening){endDuet('已停止收音，当前台词保留。');controls();return}
+  if(busy() || document.hidden || !info?.asrReady)return;
+  const session=++duet.epoch, modeAtStart=live;
+  if(duet.turn>=scriptIds.length)duet.turn=0;
+  const id=scriptIds[duet.turn];
+  duet.listening=true;controls();
+  $('heard').textContent='正在打开麦克风…';
+  try{
+    ctx ||= new AudioContext();
+    await ctx.resume();
+    if(session!==duet.epoch)return;
+    if(live && !duet.token){
+      const token=crypto.randomUUID().replaceAll('-','');
+      duet.token=token;
+      $('heard').textContent='小熊上场准备中，整场只准备一次…';
+      const ack=await api('/reserve',{id,token,arms:$('arms').checked,steps:$('steps').checked},4500);
+      if(!ack.ok){duet.token=null;throw Error(ack.error||'未能候场')}
+      const deadline=performance.now()+48000;
+      while(true){
+        if(session!==duet.epoch){api('/release',{token},8500).catch(()=>{});return}
+        const state=await api('/status');
+        if(state.castState==='waiting')break;
+        if(!state.castState || state.castState==='off' || performance.now()>deadline)throw Error(state.message||'候场超时');
+        await new Promise(r=>setTimeout(r,135));
+      }
+    }
+    if(session!==duet.epoch)return;
+    if(modeAtStart!==live || document.hidden){endDuet('已暂停。');controls();return}
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+    if(session!==duet.epoch){stream.getTracks().forEach(t=>t.stop());return}
+    duet.stream=stream;
+    const source=ctx.createMediaStreamSource(stream);
+    const node=duet.processor=ctx.createScriptProcessor(1024,1,1);
+    const rate=ctx.sampleRate, gap=scenes.get(id).cue.length>15 ? .46 : .28;
+    // Ring buffer, one request in flight. Keep capturing while the RK decodes.
+    const ring=new Float32Array(Math.round(rate*3.6));
+    let n=0, first=0, last=0, voiced=0, sent=-1, pending=false, candidate=null, done=false;
+    let floor=.000003, failures=0, noiseIndex=0;
+    const noise=new Float32Array(Math.ceil(rate*1.6/1024));
+    const active=()=>!done && duet.listening && session===duet.epoch && !document.hidden;
+    const halt=note=>{if(active()){endDuet(note);controls()}};
+    $('heard').textContent='正在听 · 想好了就说，停顿或说错都可以接着说。';
+    stream.getAudioTracks()[0].onended=()=>halt('麦克风已断开。');
+    if(live){
+      const renew=async()=>{
+        if(!active())return;
+        try {
+          const r=await api('/listening',{id,token:duet.token},4200);
+          if(!r.ok)halt('候场已结束，点击继续接戏。');
+        }catch{if(active()&&!healthy)halt('连接已断开。')}
+      };
+      duet.heartbeat=setInterval(renew,5000);
+      renew();
+    }
+    const commit=async()=>{
+      if(!active() || candidate!==last || n-last<rate*gap)return;
+      if(modeAtStart!==live || !healthy || info?.busy || stopping){
+        halt('控制状态已变化，请重新接戏。');return;
+      }
+      done=true;micOff();
+      duet.listening=false;duet.performing=true;
+      $('heard').textContent='对上了！轮到'+playbill.bear+'。';
+      await start(id);
+      if(session===duet.epoch && !own && !preview){
+        endDuet('本幕未启动，请重试。');controls();
+      }
+    };
+    const decode=async()=>{
+      const stamp=sent=last;
+      pending=true;
+      const end=Math.min(n,last+Math.round(.10*rate));
+      const from=Math.max(0,first-Math.round(.13*rate),n-ring.length);
+      const speech=new Float32Array(end-from);
+      for(let i=from;i<end;i++)speech[i-from]=ring[i%ring.length];
+      try{
+        const r=await api('/recognize',{id,token:duet.token,pcm:encodePCM(speech,rate)},9000);
+        if(!active())return;
+        if(r.error)throw Error(r.error);
+        failures=0;
+        // If the actor continued, discard the old hypothesis and listen for
+        // the next ending. Never authorize a response from a stale clip.
+        if(last===stamp && r.matched){candidate=stamp;await commit()}
+      }catch{
+        if(active() && ++failures>=3)halt('识别服务连接中断，请检查 Q1。');
+      }finally{pending=false}
+    };
+    node.onaudioprocess=e=>{
+      if(!active())return;
+      const frame=e.inputBuffer.getChannelData(0);
+      let energy=0;
+      for(const x of frame){energy+=x*x;ring[n++%ring.length]=x}
+      energy/=frame.length;
+      // Estimate sustained stage noise from quiet frames, not speech peaks.
+      noise[noiseIndex++%noise.length]=energy;
+      if(noiseIndex>=noise.length && noiseIndex%12===0){
+        floor=noise.slice().sort()[Math.floor(noise.length*.12)];
+      }
+      const gate=Math.max(.000018,Math.min(.0012,floor*4));
+      if(energy>gate){
+        if(!voiced || n-last>rate*.72){first=n-frame.length;voiced=0}
+        voiced+=frame.length;last=n;candidate=null;
+      }
+      if(candidate!==null){commit();return}
+      // Decode during the silence window. A short hesitation never ends a turn.
+      if(!pending && last!==sent && voiced>=.11*rate && n-last>=.12*rate)decode();
+    };
+    const mute=duet.mute=ctx.createGain();mute.gain.value=0;
+    source.connect(node);node.connect(mute);mute.connect(ctx.destination);
+
+  }catch(e){if(session===duet.epoch){endDuet(e.name==='NotAllowedError'?'请允许此网站使用麦克风。':(e.message||'开麦失败'));controls()}}
+}
+function afterCue(job,ok){
+  if(!job.scene.role || !duet.performing)return;
+  duet.performing=false;
+  if(!ok){endDuet('本幕未完成，重新念这句即可。');return}
+  duet.turn++;
+  if(duet.turn===scriptIds.length){endDuet('全场结束，麦克风已关闭。',false,false);return}
+  $('heard').textContent='准备下一句，看到「正在听」再开口。';
+  const session=duet.epoch,modeAtEnd=live;
+  duet.next=setTimeout(()=>{
+    duet.next=null;
+    if(session!==duet.epoch)return;
+    if(live!==modeAtEnd || document.hidden || !healthy || info?.busy){endDuet('已暂停。');controls();return}
+    listenCue();
+  },100);
+}
+$('arms').onchange=cueView;
+$('listen').onclick=listenCue;
+$('rewind').onclick=()=>{endDuet('已回到第一幕。',true);controls()};
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden && (duet.listening || duet.next)){endDuet('已关闭收音。');controls()}
+});
+
+</script>
+<script>
+const marks = {
+  wave:'M1 9Q4 3 7 9T13 9T19 9T25 9M1 16Q4 10 7 16T13 16T19 16T25 16',
+  ripple:'M2 17Q6 2 10 12T18 12L22 5M17 6L22 5L22 10',
+  queen:'M3 6L7 10L12 4L17 10L21 6L18 17H6ZM7 20H17',
+  cannon:'M3 15L10 13L19 5L22 10L11 14M3 15L5 19L10 13M12 15L18 21',
+  throne:'M12 20L4 12Q-1 4 8 4L12 7L16 4Q25 4 20 12ZM13 7L10 11H14L11 16',
+  tao:'M12 2V22M4 6H20M5 6L1 14Q5 18 9 14ZM19 6L15 14Q19 18 23 14ZM8 22H16',
+  court:'M2 9L12 3L22 9ZM5 12V18M12 12V18M19 12V18M3 21H21',
+  screen:'M3 4h18v13H3zM8 21h8m-4-4v4',
+  robot:'M12 7V3m-2 0h4M6 7h12q3 0 3 3v7q0 3-3 3H6q-3 0-3-3v-7q0-3 3-3ZM8 12v2m8-2v2m-6 2h4',
+  hello:'M7 12V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-13 4l-3-5a1.6 1.6 0 0 1 2-2l3 3m6-1q-3 0-4 3',
+  left:'M21 12H3l7-7M3 12l7 7',
+  right:'M3 12h18l-7-7m7 7-7 7',
+  yes:'M4 12l5 5L20 6',
+  no:'M6 6l12 12M18 6 6 18',
+  giggle:'M2 9q10 4 20 0C18 24 6 24 2 9ZM6 5l2 1m10-1-2 1M7 16q5-4 10 0',
+  sleepy:'M19 15A8 8 0 0 1 9 4a9 9 0 1 0 10 11Zm-5-11h6l-6 6h6',
+  surprise:'M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Zm7 1v4m-2-2h4',
+  brow:'M2 9q4-4 8-3m4 4q4-1 8 1M7 13v1m10 0v1M8 18q4 3 8 0',
+  curious:'M4 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0ZM16 17l5 5M8 11q0-2 2-2',
+  question:'M5 18Q2 16 2 11a10 9 0 1 1 8 9l-6 2ZM9 9a3 3 0 1 1 5 2l-2 2m0 3v.1',
+  dice:'M7 3h10q4 0 4 4v10q0 4-4 4H7q-4 0-4-4V7q0-4 4-4ZM8 8v.5m8-.5v.5M12 12v.5M8 16v.5m8-.5v.5',
+  arrow:'M4 12h16l-5-5m5 5-5 5',
+  repeat:'M3 11V9a4 4 0 0 1 4-4h13m-4-3 4 3-4 3M21 13v2a4 4 0 0 1-4 4H4m4 3-4-3 4-3',
+  square:'M6 6h12v12H6Z',
+  play:'M8 5v14l11-7Z'
+};
+function icon(name) {
+  const path = Object.hasOwn(marks, name) ? marks[name] : marks.surprise;
+  return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="'+(name==='play'||name==='square'?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>';
+}
+document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
+const colors = [['#ffe5b9','#aa5e19'],['#daeae0','#27634e'],['#e7e4ff','#6958a3'],['#dff1ce','#548027'],['#ffe0d4','#b75334'],['#ffebae','#98641c'],['#e6e3fb','#67599c'],['#fce0e4','#a6405d'],['#f5e8d8','#8e5a34'],['#dcedf7','#326882']];
+const home = {F:100,W:100,G:100,S:100,A:90,U:120,M:40,E:110,X:50,D:75,P:90};
+const scenes = new Map(), buttons = new Map();
+// The board theatre starts in real mode. The Mac console and offline copy start in preview.
+let live = window.location?.port==='18776', strength = 100, info = null, healthy = false;
+let preview = null, own = null, stopping = false, unconfirmed = false;
+let round = 0, correct = 0, animation = 0, timer = 0, revision = 0;
+const progress = $('progress').firstElementChild;
+let ctx;
+let expo = null, expoNote = '';
+// Only the current exhibition may start a scene while its controls are locked.
+const busy = (session=null) => !!(expo!==session || duet.listening || duet.next || preview || own || stopping || info?.busy || unconfirmed);
+const notice = (text, warn=false) => {
+  $('notice').textContent = text;
+  $('notice').classList.toggle('warn',warn);
+};
+function controls() {
+  const locked = busy();
+  document.body.dataset.live = live;
+  $('sound').disabled=locked;
+  cueView();
+  if (expo) $('rewind').disabled=true;
+  $('audioHint').textContent=$('sound').value==='mute'?'动作静音，开麦接戏仍会收音':live ?
+    (info?.voiceReady?'原声和语音都由 Q1 播放，S13 跟随声音开合':'Q1 播放影视原声和备用配音，SDK 语音暂时离线') :
+    '离线预览仅显示动作和字幕';
+  $('tag').textContent = info?.busy && !own ? '实机占用 · 未同步' : live ? '实机 · 目标示意' : '离线预览';
+  $('hint').textContent = live ? '实机已启用 · 请留出动作空间，点选后执行，按 Esc 停止。' : '点击一次播放一段预览，不发送实机动作。';
+  $('real').disabled = locked || !healthy || !info?.ready || !scenes.size;
+  $('offline').disabled = locked;
+  for (const [key,value] of [['offline',!live],['real',live],['soft',strength===75],['full',strength===100]]) {
+    $(key).setAttribute('aria-pressed',value);
+  }
+  const block = locked || (info?.castState && info.castState!=='off') || (live && (!healthy || !info?.ready));
+  updateExpoControls(block || !!duet.token || duet.performing);
+  $('soft').disabled = $('full').disabled = locked;
+  for (const [id,b] of buttons) {
+    b.disabled = block;
+    const current = preview || own;
+    b.classList.toggle('active',!!current && !current.game && current.scene.id === id);
+  }
+  for(const b of document.querySelectorAll('[data-sample]')){
+    b.disabled=live || block || !buttons.has(b.dataset.sample);
+    b.classList.toggle('active',preview?.scene.id===b.dataset.sample);
+  }
+  $('ask').disabled = block || !scenes.has('yes') || !scenes.has('no');
+  $('left').disabled = $('right').disabled = block || !scenes.has('left') || !scenes.has('right');
+  $('alarm').hidden = !unconfirmed;
+  $('alarm').textContent = unconfirmed ? '实机停止未确认！请检查设备，必要时立即断电。' : '';
+}
+function ready() {
+  if (!scenes.size) return;
+  if (!healthy) notice('剧场服务未连接，当前只能预览。', true);
+  else if (!info.ready) notice('离线仿真 · 不连接小熊');
+  else notice(live ? '实机模式已启用，点选时连接。' : '预览就绪 · 实机链接已配置');
+}
+function mode(real) {
+  if (busy() || live === real) return;
+  if (real && (!healthy || !info?.ready)) return;
+  live = real;
+  expoNote='';
+  resetView();
+  ready(); controls();
+}
+$('sound').onchange=controls;
+$('offline').onclick = () => mode(false);
+$('real').onclick = () => mode(true);
+$('soft').onclick = () => { if (!busy()) {strength=75; controls()} };
+$('full').onclick = () => { if (!busy()) {strength=100; controls()} };
+function load(items) {
+  const ordered=['wave','ripple',...items.map(x=>x.id).filter(x=>!['wave','ripple'].includes(x))];
+  for (const [i,id] of ordered.entries()) {
+    const scene=items.find(x=>x.id===id);
+    const group={wave:['眉毛绝活','看眉头和眉尾如何换向'],queen:['和小熊搭戏','先念右边的台词，再点这一行让小熊接戏'],brow:['日常小剧场','点选表情，或玩一轮问答']}[scene.id];
+    if(group){
+      const h=document.createElement('h3');
+      h.textContent=group[0];
+      const sub=document.createElement('small');sub.textContent=group[1];
+      h.append(sub);$('list').append(h);
+    }
+    const b=document.createElement('button'), [bg,ink]=colors[i%colors.length];
+    scene.duration = scene.frames.reduce((t,f) => t + f.ms + f.hold,0);
+    scenes.set(scene.id,scene);
+    if(scene.role)continue;
+    buttons.set(scene.id,b);
+    b.className = 'scene';
+    b.innerHTML = '<span class="patch" style="background:'+bg+';color:'+ink+'">'+icon(scene.id)+'</span><span><strong></strong><small></small></span><span class="play">'+icon('play')+'</span>';
+    b.querySelector('strong').textContent=scene.name;
+    b.querySelector('small').textContent=(scene.duration/1000).toFixed(1)+' 秒';
+    const words=b.children[1];
+    if(scene.source && scene.source!=='眉毛绝活'){
+      b.classList.add('drama');
+      const box=document.createElement('span');box.className='words';
+      words.before(box);box.append(words);
+      const prompt=document.createElement('span');prompt.className='prompt';
+      const who=document.createElement('em');who.textContent='你先说';
+      prompt.append(who,scene.cue);box.append(prompt);
+      words.lastChild.textContent='《'+scene.source+'》 · '+words.lastChild.textContent;
+    }
+    b.title=scene.description+' 「'+scene.line+'」';
+    b.onclick=()=>start(scene.id);
+    $('list').append(b);
+  }
+  $('count').textContent = buttons.size+' 段 + 2 出接戏';
+  controls();
+}
+// Each round draws only from the standalone buttons. Duet cues need a human
+// and must never join the automatic queue, even when "all" is selected.
+function expoPool() {
+  return [...buttons.keys()].filter(id=>$('expoSet').value==='all' || !scenes.get(id).original);
+}
+function refillExpo(e) {
+  const ids=e.pool.slice();
+  if (e.shuffle) {
+    for (let i=ids.length-1;i>0;i--) {
+      const j=Math.floor(Math.random()*(i+1));
+      [ids[i],ids[j]]=[ids[j],ids[i]];
+    }
+    if (ids.length>1 && ids[0]===e.current) [ids[0],ids[1]]=[ids[1],ids[0]];
+  }
+  e.queue=ids;
+}
+function expoStatus() {
+  const e=expo;
+  if (!e) {
+    const list=$('expoSet').value==='all'?'全部独立表演':'眉毛绝活和日常表情';
+    return expoNote || list+(live?' · 仅控制头部，请留人看护。切到后台自动停止。':' · 保持页面可见，按 Esc 停止');
+  }
+  if (!e.count) return '正在检查实机状态…';
+  const pos='第 '+(Math.floor((e.count-1)/e.pool.length)+1)+' 轮 · '+((e.count-1)%e.pool.length+1)+' / '+e.pool.length;
+  if (e.due) {
+    const seconds=Math.max(0,Math.ceil((e.due-performance.now())/1000));
+    return pos+'　'+(seconds?seconds+' 秒后播放':'即将播放')+'「'+scenes.get(e.queue[0]).name+'」';
+  }
+  const phase=e.live && own?.expo===e && own.step<0 ? '正在回正' : '正在播放';
+  return pos+'　'+phase+'「'+scenes.get(e.current).name+'」';
+}
+function speechProblem() {
+  if (!live) return '';
+  if ($('sound').value==='mute') return '请先将配音切到「Q1 扬声器」。';
+  if (!info?.customSpeech) return '当前剧场服务不支持自定义台词，请更新后再试。';
+  if (!info.voiceReady) return '小熊的语音服务暂时离线，请稍后再试。';
+  return '';
+}
+function readExpoText() {
+  const field=$('expoText'), raw=field.value || '';
+  const rows=raw.split('\n').map(s=>s.trim());
+  const row=raw.slice(0,field.selectionStart ?? 0).split('\n').length-1;
+  const lines=rows.filter(Boolean);
+  const index=rows[row]?rows.slice(0,row).filter(Boolean).length:0;
+  const current=lines[index] || '';
+  let error='';
+  for (const [i,line] of rows.entries()) {
+    if (Array.from(line).length>100) error='第 '+(i+1)+' 行超过 100 字，请换行拆分。';
+    else if (line && (/[\p{Cc}\p{Cs}\p{Zl}\p{Zp}]/u.test(line) || !/[^\p{C}\p{Z}]/u.test(line)))
+      error='第 '+(i+1)+' 行含有无法播报的字符，请修改。';
+    if (error) break;
+  }
+  return {lines,index,current,error};
+}
+function updateExpoControls(block) {
+  const running=!!expo;
+  if (document.body.dataset.expo!==String(running)) {
+    document.body.dataset.expo=String(running);
+    $('expoToggle').setAttribute('aria-pressed',String(running));
+    $('expoAction').textContent=running?'停止循环':'开始循环';
+    $('expoIcon').innerHTML=icon(running?'square':'play');
+  }
+  const {lines,index,current,error}=readExpoText();
+  const problem=error || (lines.length?speechProblem():'');
+  const editing=!!expo?.editing;
+  $('expoEdit').hidden=!running;
+  $('expoEdit').textContent=editing?'取消修改':'改台词';
+  $('expoEdit').setAttribute('aria-expanded',String(editing));
+  $('expoSpeech').hidden=running && !editing;
+  $('expoText').setAttribute('aria-invalid',String(!!error));
+  $('expoCount').textContent=(lines.length>1?'第 '+(index+1)+' 句，共 '+lines.length+' 句 · ':'')+Array.from(current).length+' / 100';
+  $('expoHelp').classList.toggle('warn',!!problem);
+  $('expoHelp').textContent=problem || (!lines.length?'每行一句，按行循环。留空用原台词。':
+    !live?'预览只显示字幕，切到「实机表演」让小熊开口。':
+    editing?'下一段从第一句开始，留空恢复原台词。':'单次说光标所在行。循环时每段说一句。');
+  $('expoSay').textContent=editing?(lines.length?'下段使用':'恢复原台词'):(live?'说这句':'预览这句');
+  $('expoSay').disabled=!!problem || (!editing && (block || !current || !scenes.has('hello')));
+  $('expoToggle').disabled=!running && (block || !!problem || !expoPool().length);
+  for (const id of ['expoSet','expoOrder','expoGap']) $(id).disabled=running;
+  $('expoWarning').hidden=$('expoSet').value!=='all' || !!lines.length;
+  const text=expoStatus();
+  if ($('expoStatus').textContent!==text) $('expoStatus').textContent=text;
+  $('expoStatus').classList.toggle('warn',!!expoNote);
+}
+function cancelExpo(note='') {
+  if (!expo) return;
+  clearTimeout(expo.timer);
+  expo.screen?.release().catch(()=>{});
+  expo=null;
+  expoNote=note;
+}
+async function keepExpoVisible(e) {
+  if (!window.navigator?.wakeLock) return;
+  try {
+    const lock=await navigator.wakeLock.request('screen');
+    if (expo===e) e.screen=lock;
+    else await lock.release();
+  } catch {} // Power-saving mode can refuse a screen lock.
+}
+function playExpoItem(e) {
+  if (e!==expo) return;
+  if (e.lines.length && speechProblem()) {
+    cancelExpo('轮播已停止。'+speechProblem()); controls(); return;
+  }
+  if (document.hidden || busy(e) || e.live!==live || duet.token || duet.performing) {
+    cancelExpo('轮播已停止，请检查当前模式和占用状态。');
+    controls(); return;
+  }
+  e.due=0;
+  e.current=e.queue.shift();
+  e.count++;
+  const text=e.lines.length?e.lines[e.lineIndex++ % e.lines.length]:'';
+  start(e.current,'',e,text);
+}
+function requestExpoItem(e) {
+  if (expo!==e) return;
+  if (!e.live) {playExpoItem(e); return}
+  // A new status check immediately before each real play supersedes any
+  // in-flight poll, including one that started before the countdown ended.
+  e.checking=true;
+  revision++; clearTimeout(timer); poll();
+}
+function finishExpoItem(job,success) {
+  const e=job.expo;
+  if (!e || e!==expo) return;
+  if (!success || document.hidden || e.live!==live) {
+    cancelExpo('轮播中止，请检查剧场状态后重新开始。'); return;
+  }
+  if (e.live) e.run=job.run;
+  if (!e.queue.length) refillExpo(e);
+  e.due=performance.now()+e.gap;
+  function countdown() {
+    if (e!==expo) return;
+    const left=e.due-performance.now();
+    if (left<=0) {requestExpoItem(e); return}
+    $('expoStatus').textContent=expoStatus();
+    e.timer=setTimeout(countdown,Math.min(1000,left));
+  }
+  countdown();
+}
+function beginExpo() {
+  if (busy() || document.hidden || duet.token || duet.performing ||
+      (info?.castState && info.castState!=='off') || (live && (!healthy || !info?.ready))) return;
+  const pool=expoPool(), {lines,error}=readExpoText();
+  if (!pool.length || error || (lines.length && speechProblem())) return;
+  expoNote='';
+  expo={pool,shuffle:$('expoOrder').value==='shuffle',gap:Number($('expoGap').value)*1000,
+        count:0,live,run:info?.run,checking:false,lines,lineIndex:0,editing:false};
+  refillExpo(expo);
+  keepExpoVisible(expo);
+  controls();
+  requestExpoItem(expo);
+}
+$('expoToggle').onclick=()=>expo ? stopNow() : beginExpo();
+$('expoText').oninput=$('expoText').onkeyup=$('expoText').onclick=controls;
+$('expoEdit').onclick=()=>{
+  if (!expo) return;
+  if (expo.editing) $('expoText').value=expo.savedText;
+  else expo.savedText=$('expoText').value;
+  expo.editing=!expo.editing;
+  controls();
+  if (expo.editing) $('expoText').focus?.();
+};
+$('expoSay').onclick=()=>{
+  if ($('expoSay').disabled || document.hidden) return;
+  const {lines,current,error}=readExpoText();
+  if (error || (lines.length && speechProblem())) return;
+  if (expo?.editing) {
+    expo.lines=lines;
+    expo.lineIndex=0;
+    expo.editing=false;
+    controls();
+    $('expoEdit').focus?.();
+  } else if (!expo && current && !duet.token && !duet.performing) {
+    expoNote='';
+    start('hello','',null,current);
+  }
+};
+for (const id of ['expoSet','expoOrder','expoGap']) $(id).onchange=()=>{expoNote=''; controls()};
+function resetView() {
+  cancelAnimationFrame(animation);
+  drawBear($('face'), home);
+  progress.style.transform = 'scaleX(0)';
+  $('phase').textContent = '';
+  $('subtitle').textContent='';
+  $('caption').textContent = '今天想看什么表情？';
+  $('detail').textContent = '选一段表演，或和毛眉齐玩一局。';
+}
+function jobFor(scene, game, amount) {
+  let pose=home, t=0;
+  const frames=scene.frames.map(({ms,hold,targets})=>{
+    const next=Object.keys(targets).length ? {...pose} : home;
+    for (const [c,v] of Object.entries(targets)) {
+      const delta=(v-home[c])*amount;
+      next[c]=home[c]+Math.sign(delta)*Math.floor((Math.abs(delta)+50)/100);
+    }
+    const frame={from:pose,to:next,start:t,ms,end:t+ms+hold};
+    t=frame.end; pose=next;
+    return frame;
+  });
+  return {scene,frames,game,step:-1,started:performance.now()};
+}
+function introduce(job) {
+  resetView();
+  const stage=document.querySelector('.stage');
+  if (!job.scene.role && !job.expo && stage.getBoundingClientRect().top<50) stage.scrollIntoView({block:'start'});
+  const {scene,game}=job;
+  if(!game) $('subtitle').textContent='「'+scene.line+'」';
+  $('caption').textContent = !game ? scene.name : game==='ask' ? '让我想想…' : '我要往哪儿看呢？';
+  $('detail').textContent = !game ? scene.description : game==='ask' ? '点头是好，摇头是不要。' : '你猜了'+(game==='left'?'左':'右')+'边，仔细看我的耳朵。';
+  if (game==='ask') $('askText').textContent='小熊正在想答案…';
+  else if (game) $('guessText').textContent='注意看小熊往哪边转头。';
+}
+function result(job,success) {
+  finishExpoItem(job,success);
+  afterCue(job,success);
+  const {scene,game}=job;
+  if (game==='ask') $('askText').textContent=success ? '小熊说「'+scene.name+'」' : '这次没有回答，再问一次吧。';
+  else if (game) {
+    if (success) {
+      const hit=game===scene.id;
+      round++; if (hit) correct++;
+      $('score').textContent='猜中 '+correct+' / '+round;
+      $('guessText').textContent=(hit?'猜对啦！':'差一点！')+'小熊看向了'+(scene.id==='left'?'左':'右')+'边。';
+    } else $('guessText').textContent='这一局没完成，不计分。';
+  }
+  if (success) {
+    $('caption').textContent=scene.name;
+    $('detail').textContent=scene.description;
+    $('phase').textContent='已完成';
+    progress.style.transform='scaleX(1)';
+    drawBear($('face'),home);
+  } else resetView();
+}
+// 板端给的是下一个目标角度，不能把它当作当前实测角度。
+function lipAt(lip,now) {
+  const t=Math.max(0,Math.min(1,(now-lip.at)/lip.ms));
+  return lip.from+(lip.to-lip.from)*t;
+}
+function render(job,index,time) {
+  const f=job.frames[index];
+  if (!f) return;
+  const x=Math.min(1,Math.max(0,time/f.ms)), pose={};
+  const ease=x*x*(3-2*x);
+  for (const k of Object.keys(home)) pose[k]=f.from[k]+(f.to[k]-f.from[k])*ease;
+  if (job.lip) {
+    pose.M=lipAt(job.lip,performance.now());
+    // 配音时嘴角单独上提，短音节之间保持微笑。
+    const lift=Math.max(0,(f.start+time)*.055);
+    pose.A=Math.min(90-Math.min(lift,42*strength/100),pose.A);
+    pose.U=Math.max(120+Math.min(lift,39*strength/100),pose.U);
+  }
+  job.lastM=pose.M;
+  drawBear($('face'),pose);
+  progress.style.transform='scaleX('+Math.min(f.start+time,f.end)/job.scene.duration+')';
+  if(job.scene.subs){
+    const line=job.scene.subs.filter(([ms])=>ms<=f.start+time).at(-1)?.[1]||'';
+    if($('subtitle').textContent!==line)$('subtitle').textContent=line;
+    if(duet.performing)$('cueLine').textContent=line;
+  }
+  const phase=(index+1)+' / '+job.frames.length;
+  if ($('phase').textContent!==phase) $('phase').textContent=phase;
+}
+function previewFrame(now) {
+  const j=preview;
+  if (!j) return;
+  const time=now-j.started;
+  const index=j.frames.findIndex(f=>time<f.end);
+  if (index===-1) {
+    preview=null; result(j,true); controls(); ready(); return;
+  }
+  render(j,index,time-j.frames[index].start);
+  animation=requestAnimationFrame(previewFrame);
+}
+function mirror(j,index,elapsed=0) {
+  if (index<0 || !j.frames[index]) return;
+  const now=performance.now();
+  // 剧目自带开合曲线时按原节拍演，包括跨多拍保持的张嘴动作。
+  const speech=j.audio==='robot' && j.scene.jaw!=='scene' && Number.isInteger(info?.mouth);
+  const to=speech ? Math.max(40,Math.min(160,info.mouth)) : null;
+  const newStroke=speech && j.lip?.to!==to;
+  if (newStroke) {
+    const from=j.lip ? lipAt(j.lip,now) : (j.lastM??40);
+    j.lip={from,to,at:now,ms:to===40?Math.max(150,(from-to)*15):150};
+  }
+  if (index===j.step && !newStroke) return;
+  if (index!==j.step) j.beatStart=now-(elapsed||0);
+  j.step=index;
+  cancelAnimationFrame(animation);
+  const start=j.beatStart, f=j.frames[index];
+  const tick=now=>{
+    if (own!==j || stopping) return;
+    render(j,index,Math.max(0,now-start));
+    if (now-start<f.end-f.start || (j.lip && now<j.lip.at+j.lip.ms))
+      animation=requestAnimationFrame(tick);
+  };
+  animation=requestAnimationFrame(tick);
+}
+const postOptions = payload => ({
+  method:'POST', headers:{'X-Bear':'1','Content-Type':'application/json'}, body:JSON.stringify(payload)
+});
+async function api(path){
+  if(path==='/status')return {ready:false,busy:false,run:0,strength:100};
+  if(path==='/scenes.json')return [{"id":"wave","name":"双峰波浪眉","source":"眉毛绝活","cue":"两条眉毛，能翻浪吗？","line":"看好喽，一，二，再来一次！","sayMs":0,"jaw":"scene","description":"眉毛一开始动就张大嘴。两边眉头一起挑起，眉尾同时压下，再反向翻转。第二轮幅度更大。","frames":[{"ms":2200,"hold":340,"targets":{"F":126,"W":126,"G":139,"S":139,"M":160,"A":72,"U":138}},{"ms":1480,"hold":260,"targets":{"F":74,"W":74,"G":61,"S":61}},{"ms":1700,"hold":310,"targets":{"F":132,"W":132,"G":151,"S":151}},{"ms":1900,"hold":440,"targets":{"F":68,"W":68,"G":49,"S":49}},{"ms":2200,"hold":0,"targets":{}}]},{"id":"queen","name":"臣妾做不到啊","source":"甄嬛传","cue":"今晚把蜂蜜都交出来。","line":"臣妾做不到，臣妾做不到啊！","sayMs":650,"description":"眉心先抬起，双耳垂下。仰头喊出最后一个字，再低头泄气。","original":{"bv":"BV18d4y1x7v9","start":324.74,"end":329.0,"delay":1.04},"frames":[{"ms":980,"hold":110,"targets":{"E":78,"X":82,"W":117,"F":117,"G":130,"S":130,"A":72,"U":138,"P":81,"D":71}},{"ms":730,"hold":30,"targets":{"M":79,"F":129,"W":129,"G":144,"S":144,"D":77,"P":87,"A":72,"U":138}},{"ms":440,"hold":0,"targets":{"M":59,"E":65,"X":95,"P":91,"A":72,"U":138}},{"ms":1030,"hold":260,"targets":{"M":114,"A":72,"U":138,"D":84,"F":132,"W":132,"P":94,"S":152,"G":152}},{"ms":800,"hold":80,"targets":{"M":72,"D":75,"P":89,"A":72,"U":138}},{"ms":750,"hold":450,"targets":{"D":68,"M":40,"F":111,"W":111,"P":90,"A":72,"U":138}},{"ms":1190,"hold":0,"targets":{}}]},{"id":"cannon","name":"二营长！","source":"亮剑","cue":"报告团长，罐盖拧不开！","line":"二营长！……给我拉来！","sayMs":550,"description":"先向一侧喊人，收住嘴等一拍。回正压眉，再点头下令。","original":{"bv":"BV1Zq4y1q7yr","start":6.4,"end":9.99,"delay":1.28},"frames":[{"ms":1050,"hold":0,"targets":{"P":78,"D":78,"W":75,"F":89,"S":57,"G":75,"A":72,"U":138,"E":85,"X":64}},{"ms":930,"hold":0,"targets":{"M":90,"D":83,"W":69,"F":69,"G":50,"S":50,"P":74,"E":110,"X":50,"A":72,"U":138}},{"ms":520,"hold":0,"targets":{"M":63,"P":80,"D":78,"A":72,"U":138}},{"ms":920,"hold":40,"targets":{"M":108,"P":90,"D":81,"W":107,"F":73,"G":52,"S":72,"A":72,"U":138}},{"ms":660,"hold":0,"targets":{"M":73,"P":96,"D":76,"W":75,"S":51,"A":72,"U":138}},{"ms":710,"hold":50,"targets":{"M":109,"D":68,"P":90,"F":68,"W":68,"A":72,"U":138}},{"ms":1300,"hold":320,"targets":{"M":40,"D":75,"A":72,"U":138}},{"ms":1040,"hold":0,"targets":{}}]},{"id":"throne","name":"朕的心要碎了","source":"康熙王朝","cue":"陛下，最后一勺也没了。","line":"他们烂了！朕的心要碎了！","sayMs":460,"description":"先压眉瞪住，再把怒气翻成委屈。眉尾和双耳一起垮下来。","original":{"bv":"BV1Ag411J7Gf","start":437.86,"end":440.4,"delay":1.06},"frames":[{"ms":910,"hold":0,"targets":{"F":69,"W":69,"G":58,"S":58,"D":70,"P":97,"A":72,"U":138,"E":97,"X":63}},{"ms":890,"hold":0,"targets":{"M":87,"D":79,"P":91,"S":54,"G":54,"A":72,"U":138}},{"ms":520,"hold":0,"targets":{"M":63,"D":75,"W":93,"F":93,"S":81,"G":81,"E":82,"X":78,"A":72,"U":138}},{"ms":1120,"hold":150,"targets":{"F":132,"W":132,"G":141,"S":141,"M":120,"A":72,"U":138,"E":62,"X":98,"D":83,"P":84}},{"ms":1430,"hold":480,"targets":{"D":68,"P":90,"M":44,"G":152,"S":152,"A":72,"U":138}},{"ms":1200,"hold":0,"targets":{}}]},{"id":"tao","name":"争，还是不争","source":"雍正王朝","cue":"这罐蜂蜜，你到底争不争？","line":"争是不争，不争是争。","sayMs":660,"description":"单挑一眉，转头换到另一眉。说完才露出一边笑，轻轻一点头。","original":{"bv":"BV1CH4y1X7XK","start":46.68,"end":49.46,"delay":1.16},"frames":[{"ms":1090,"hold":0,"targets":{"P":78,"W":131,"S":50,"F":80,"G":128,"X":85,"E":99,"D":79,"A":72,"U":138}},{"ms":800,"hold":40,"targets":{"M":83,"D":75,"P":84,"X":54,"W":124,"S":68,"G":111,"A":72,"U":138}},{"ms":530,"hold":0,"targets":{"M":57,"P":90,"F":102,"G":86,"W":99,"S":95,"A":72,"U":138}},{"ms":920,"hold":110,"targets":{"M":103,"P":100,"F":132,"W":76,"G":47,"S":139,"D":81,"A":58,"U":138,"E":66}},{"ms":1170,"hold":90,"targets":{"M":40,"D":70,"P":93,"E":107,"A":46,"U":138}},{"ms":600,"hold":430,"targets":{"D":76,"F":118,"W":95,"G":75,"S":108}},{"ms":1030,"hold":0,"targets":{}}]},{"id":"court","name":"满朝都是忠臣","source":"大明王朝1566","cue":"陛下，偷蜜的到底是谁？","line":"都是忠臣，没有奸臣。","sayMs":710,"description":"一边眉毛先扬起来，慢慢扫过两边，抿嘴留个意味深长的笑。","original":{"bv":"BV1jFYyetEpF","start":17.68,"end":20.96,"delay":1.04},"frames":[{"ms":1200,"hold":0,"targets":{"P":103,"D":79,"F":128,"W":84,"G":60,"S":121,"E":78,"X":58,"A":72,"U":138}},{"ms":850,"hold":60,"targets":{"M":86,"P":96,"D":83,"W":116,"S":84,"A":65,"U":138,"E":109}},{"ms":520,"hold":0,"targets":{"M":60,"P":90,"D":78,"G":83,"S":60,"A":72,"U":138}},{"ms":940,"hold":80,"targets":{"M":101,"P":80,"D":74,"W":132,"F":81,"S":48,"G":129,"A":72,"U":157,"X":88}},{"ms":1120,"hold":220,"targets":{"M":40,"D":81,"P":90,"A":48,"U":160,"G":93,"F":106,"X":50}},{"ms":820,"hold":370,"targets":{"W":113,"S":84,"D":74}},{"ms":1000,"hold":0,"targets":{}}]},{"id":"ripple","name":"眉浪过桥","source":"眉毛绝活","cue":"哪一边先动？","line":"从这边，滑到那边！","sayMs":300,"description":"从你左边的眉尾起浪，沿眉心传到另一边。耳朵追着眉毛跑，最后咧嘴笑。","frames":[{"ms":850,"hold":70,"targets":{"S":55,"W":79,"F":80,"G":139,"X":84,"E":100,"P":83,"D":72,"A":72,"U":138}},{"ms":810,"hold":0,"targets":{"W":122,"S":71,"X":51,"M":81,"D":78,"P":86,"A":72,"U":138}},{"ms":550,"hold":0,"targets":{"W":131,"F":109,"G":110,"S":101,"M":59,"P":90,"A":72,"U":138}},{"ms":830,"hold":0,"targets":{"W":88,"F":132,"G":67,"S":143,"E":64,"A":55,"U":147,"M":101,"D":82,"P":99}},{"ms":550,"hold":0,"targets":{"G":46,"F":106,"W":76,"M":73,"A":46,"U":157,"D":76}},{"ms":750,"hold":370,"targets":{"W":108,"E":103,"S":104,"G":82,"P":92,"D":74,"M":40,"A":72,"U":138}},{"ms":980,"hold":0,"targets":{}}]},{"id":"brow","name":"嗯？左眉一挑","description":"只抬小熊左边的眉头。停一拍，再慢慢放下。","line":"嗯？","sayMs":0,"frames":[{"ms":520,"hold":1250,"targets":{"F":120}},{"ms":910,"hold":0,"targets":{}}]},{"id":"curious","name":"你叫我吗？","description":"左眉先抬，耳朵跟着动，转头听了听，最后露出一点笑意。","line":"咦，你叫我吗？","sayMs":540,"frames":[{"ms":430,"hold":310,"targets":{"F":120}},{"ms":520,"hold":80,"targets":{"E":84,"G":87,"W":95,"A":72,"U":138}},{"ms":770,"hold":490,"targets":{"E":110,"P":98,"D":79,"M":65,"A":72,"U":138}},{"ms":620,"hold":320,"targets":{"A":68,"U":138,"F":112,"W":108,"M":50}},{"ms":800,"hold":70,"targets":{"P":90,"D":75,"M":40,"A":72,"U":138}},{"ms":670,"hold":0,"targets":{}}]},{"id":"hello","name":"嗨，见到你啦","description":"耳朵先动一下，挑起眉毛，笑着点头打招呼。","line":"嗨，见到你啦！","sayMs":0,"frames":[{"ms":380,"hold":50,"targets":{"X":68,"W":110}},{"ms":430,"hold":80,"targets":{"X":50,"F":113,"G":84,"S":86,"D":78,"A":72,"U":138}},{"ms":510,"hold":140,"targets":{"A":70,"U":141,"M":64}},{"ms":540,"hold":70,"targets":{"D":72,"M":45,"F":101,"W":100,"A":72,"U":138}},{"ms":470,"hold":470,"targets":{"D":76,"M":40,"G":100,"S":100,"A":72,"U":138}},{"ms":740,"hold":0,"targets":{}}]},{"id":"left","name":"左边有动静","description":"你左手边的耳朵动了。小熊转过去听，抿嘴一笑。","line":"这边有声音。","sayMs":400,"frames":[{"ms":470,"hold":90,"targets":{"X":73}},{"ms":440,"hold":50,"targets":{"X":52,"W":118,"S":80,"A":72,"U":138}},{"ms":850,"hold":680,"targets":{"P":81,"D":78,"F":94,"G":110,"M":53,"A":72,"U":138}},{"ms":430,"hold":360,"targets":{"U":140,"A":72,"M":40,"X":50}},{"ms":490,"hold":60,"targets":{"W":100,"S":100,"F":100,"G":100}},{"ms":930,"hold":0,"targets":{}}]},{"id":"right","name":"右边有动静","description":"你右手边的耳朵动了。小熊转过去听，抿嘴一笑。","line":"那边有声音。","sayMs":400,"frames":[{"ms":470,"hold":90,"targets":{"E":87}},{"ms":440,"hold":50,"targets":{"E":108,"F":118,"G":80,"A":72,"U":138}},{"ms":850,"hold":680,"targets":{"P":99,"D":78,"W":94,"S":110,"M":53,"A":72,"U":138}},{"ms":430,"hold":360,"targets":{"A":70,"U":138,"M":40,"E":110}},{"ms":490,"hold":60,"targets":{"F":100,"G":100,"W":100,"S":100}},{"ms":930,"hold":0,"targets":{}}]},{"id":"yes","name":"嗯嗯，好呀","description":"抬眉听完，笑着点两下头，第二下轻一点。","line":"嗯，好呀！","sayMs":0,"frames":[{"ms":440,"hold":220,"targets":{"F":115,"W":114,"D":78,"A":72,"U":138}},{"ms":640,"hold":70,"targets":{"A":68,"U":142,"M":58,"D":71}},{"ms":600,"hold":80,"targets":{"M":40,"D":77,"F":100,"W":100,"A":72,"U":138}},{"ms":400,"hold":50,"targets":{"D":73,"M":51,"A":72,"U":138}},{"ms":370,"hold":480,"targets":{"D":76,"M":40,"A":72,"U":138}},{"ms":640,"hold":0,"targets":{}}]},{"id":"no","name":"才不要呢","description":"皱眉抿住嘴，缓缓摇头，最后悄悄翘起一边嘴角。","line":"我才不要呢！","sayMs":480,"frames":[{"ms":490,"hold":320,"targets":{"F":87,"W":89,"A":72,"U":138}},{"ms":580,"hold":100,"targets":{"P":84,"D":73,"E":94,"M":67,"A":72,"U":138}},{"ms":1100,"hold":120,"targets":{"P":96,"E":110,"X":66,"M":49,"A":72,"U":138}},{"ms":820,"hold":90,"targets":{"P":88,"D":75,"X":50,"F":100,"W":100,"M":40,"A":72,"U":138}},{"ms":480,"hold":420,"targets":{"P":90,"A":79,"U":120,"G":85}},{"ms":570,"hold":0,"targets":{}}]},{"id":"giggle","name":"憋不住笑","description":"一边眉毛抬起，嘴角先露馅，低下头偷笑两声。","line":"嘿嘿，哈哈！","sayMs":650,"frames":[{"ms":450,"hold":160,"targets":{"S":78,"W":116,"U":137}},{"ms":560,"hold":260,"targets":{"A":65,"U":145,"E":90,"D":72}},{"ms":490,"hold":40,"targets":{"M":65,"D":75,"S":98,"W":102,"A":72,"U":138}},{"ms":410,"hold":60,"targets":{"M":45,"D":72,"A":72,"U":138}},{"ms":370,"hold":50,"targets":{"M":63,"D":74,"A":72,"U":138}},{"ms":540,"hold":550,"targets":{"M":40,"S":100,"W":100,"E":110,"D":75,"A":72,"U":138}},{"ms":780,"hold":0,"targets":{}}]},{"id":"sleepy","name":"再睡五分钟","description":"眉梢慢慢垂下，仰头打个哈欠，刚要睡着又竖起耳朵。","line":"啊，再睡五分钟。","sayMs":930,"frames":[{"ms":860,"hold":100,"targets":{"S":124,"G":121,"E":90,"D":73,"A":72,"U":138}},{"ms":730,"hold":120,"targets":{"X":76,"E":83,"M":52,"D":71,"A":72,"U":138}},{"ms":1100,"hold":490,"targets":{"M":75,"D":79,"F":109,"W":110,"A":72,"U":138}},{"ms":1160,"hold":540,"targets":{"M":40,"D":71,"F":100,"W":100,"A":72,"U":138}},{"ms":550,"hold":80,"targets":{"E":110,"X":50,"G":95,"S":96}},{"ms":620,"hold":0,"targets":{}}]},{"id":"surprise","name":"哇，给我的？","description":"先愣一下，眉毛一扬，张嘴惊叹，慢慢笑开。","line":"哇，给我的？","sayMs":540,"frames":[{"ms":430,"hold":370,"targets":{"E":95,"X":64,"D":73}},{"ms":500,"hold":0,"targets":{"F":120,"W":120,"G":75,"S":75,"A":72,"U":138}},{"ms":690,"hold":670,"targets":{"M":75,"D":80,"E":110,"X":50,"A":72,"U":138}},{"ms":540,"hold":400,"targets":{"A":66,"U":144,"M":59,"D":77}},{"ms":580,"hold":340,"targets":{"F":100,"W":100,"G":100,"S":100,"M":40,"A":72,"U":138}},{"ms":820,"hold":0,"targets":{}}]},{"id":"ma_in","name":"一声传唤","role":"传令官","cue":"传金陵副将马国成，原顺天府尹隆科多，上堂回话","short":"上堂回话","source":"雍正王朝","line":"（侧耳应声）","description":"耳朵先动，挑眉看向传令官。","sayMs":0,"frames":[{"ms":520,"hold":75,"targets":{"W":124,"S":75,"X":75,"P":85,"D":78}},{"ms":530,"hold":0,"targets":{}}],"silent":true},{"id":"ma_cheer","name":"刀枪里滚出来的","role":"同僚","cue":"国成，小多子呀，咱们可是刀枪里滚出来的，咱可别丢份儿啊","short":"别丢份","source":"雍正王朝","line":"（绷住脸，点头）","description":"先忍住笑，再压眉一点头。","sayMs":0,"frames":[{"ms":560,"hold":100,"targets":{"F":120,"W":81,"A":62,"G":79,"D":70,"P":95}},{"ms":560,"hold":0,"targets":{}}],"silent":true},{"id":"ma_tom","name":"甩辫亮相","role":"同僚","cue":"对，精神点","short":"精神点","source":"雍正王朝","line":"Tom！","description":"先蓄力，右臂向肩外甩，短声落下后昂头定住。","sayMs":0,"frames":[{"ms":540,"hold":0,"targets":{"W":78,"F":82,"S":75,"G":78,"P":85,"D":70,"X":73,"E":88,"A":72,"U":138}},{"ms":880,"hold":160,"targets":{"W":79,"F":70,"S":49,"G":52,"P":95,"D":80,"X":50,"E":110,"M":83,"A":72,"U":138}},{"ms":928,"hold":0,"targets":{}}],"original":{"bv":"BV1YFfqYyE75","start":78.76,"end":79.6,"delay":0.68,"stem":"vocals"},"subs":[[0,"（蓄力）"],[800,"Tom！　甩辫"],[1630,"（等众人叫好）"]]},{"id":"ma_call","name":"当堂发难","role":"人群","cue":"好！好样的！看他怎么办！","short":"好样的","source":"雍正王朝","line":"田文镜，我操你妈！","description":"指骂、停顿、追问。伸臂指人，扔帽，最后双臂拉开作撕衣状。","sayMs":0,"frames":[{"ms":850,"hold":30,"targets":{"W":70,"F":75,"G":56,"S":57,"D":82,"P":84,"A":72,"U":138,"M":82}},{"ms":880,"hold":310,"targets":{"D":73,"P":93,"M":119,"X":92,"E":64,"A":72,"U":138}},{"ms":900,"hold":65,"targets":{"D":80,"P":85,"M":74,"X":52,"E":108,"A":72,"U":138}},{"ms":900,"hold":100,"targets":{"D":75,"P":94,"M":110,"F":112,"W":82,"G":104,"A":72,"U":138}},{"ms":1040,"hold":50,"targets":{"D":70,"P":102,"F":74,"W":109,"S":108,"G":60,"M":68,"A":72,"U":138}},{"ms":1100,"hold":60,"targets":{"D":81,"P":92,"W":70,"S":51,"F":69,"M":114,"A":72,"U":138}},{"ms":970,"hold":80,"targets":{"D":75,"P":83,"M":65,"F":111,"G":102,"A":72,"U":138}},{"ms":920,"hold":40,"targets":{"D":83,"P":90,"M":113,"F":68,"G":53,"A":72,"U":138}},{"ms":1120,"hold":220,"targets":{"D":71,"P":97,"M":54,"W":94,"S":93,"A":72,"U":138}},{"ms":920,"hold":80,"targets":{"D":78,"P":88,"W":127,"F":107,"S":131,"G":90,"A":68,"U":142,"M":84}},{"ms":1140,"hold":240,"targets":{"D":83,"P":99,"M":57,"W":76,"F":72,"S":70,"G":53,"A":72,"U":138}},{"ms":1020,"hold":50,"targets":{"D":72,"P":90,"M":93,"A":72,"U":138}},{"ms":980,"hold":170,"targets":{"D":80,"P":81,"F":115,"G":95,"M":63,"A":72,"U":138}},{"ms":880,"hold":220,"targets":{"D":74,"P":90,"M":101,"F":70,"G":54,"A":72,"U":138}},{"ms":920,"hold":410,"targets":{"D":81,"P":100,"W":118,"S":111,"M":57,"A":72,"U":138}},{"ms":850,"hold":140,"targets":{"D":73,"P":91,"M":102,"W":76,"S":66,"A":72,"U":138}},{"ms":940,"hold":300,"targets":{"D":80,"P":81,"E":65,"X":95,"M":65,"A":72,"U":138}},{"ms":1050,"hold":90,"targets":{"D":70,"P":91,"M":107,"E":108,"X":50,"A":72,"U":138}},{"ms":1100,"hold":40,"targets":{"D":81,"P":98,"F":117,"W":119,"S":105,"G":104,"M":59,"A":72,"U":138}},{"ms":1030,"hold":120,"targets":{"D":71,"P":90,"F":72,"W":82,"S":55,"G":53,"M":96,"A":72,"U":138}},{"ms":900,"hold":150,"targets":{"D":80,"P":82,"M":60,"A":72,"U":138}},{"ms":980,"hold":320,"targets":{"D":84,"P":91,"F":68,"W":68,"G":46,"S":46,"M":112,"A":72,"U":138}},{"ms":1260,"hold":170,"targets":{"D":70,"E":64,"X":91,"G":109,"S":109,"M":49,"A":72,"U":138}},{"ms":940,"hold":0,"targets":{}}],"original":{"bv":"BV1YFfqYyE75","start":89.4,"end":115.07,"delay":0.06,"stem":"vocals"},"subs":[[0,"田文镜，我操你妈！　（指着骂）"],[2960,"你他妈一个监生出身，被革了职的七品官，"],[7580,"凭什么在这儿耀武扬威呀！"],[10190,"哼！"],[10720,"你不是要讨债吗？"],[12850,"老子告诉你！　（向前伸胳膊指）"],[15310,"要钱？"],[16810,"没有！"],[18600,"要命嘛！　（扔帽子）"],[20100,"老子这条命，跟着皇上，"],[23260,"已经死过好几回了！　（撕胸前衣服）"]]},{"id":"ma_end","name":"满堂喝彩","role":"人群","cue":"好！好！","short":"好好","source":"雍正王朝","line":"（先瞪住，再破功一笑）","description":"听到叫好，马将军绷不住了。挑单眉，点头谢幕。","sayMs":0,"frames":[{"ms":620,"hold":170,"targets":{"F":128,"G":74,"W":80,"S":69,"D":80}},{"ms":910,"hold":200,"targets":{"W":116,"A":45,"U":159,"D":70,"E":80,"X":82}},{"ms":870,"hold":0,"targets":{}}],"silent":true},{"id":"kx_first","role":"弘历","name":"童言破局","cue":"王爷这话不对！","short":"这话不对","description":"侧耳看向小弘历。","source":"大清第一巴图鲁","line":"（挑眉，看向弘历）","sayMs":0,"frames":[{"targets":{"F":128,"W":82,"G":67,"S":112,"D":70,"P":83,"E":90,"X":70},"ms":640,"hold":0},{"targets":{},"ms":740,"hold":0}],"subs":[[0,"（挑眉，看向弘历）"]],"silent":true},{"id":"kx_ask","role":"王爷","name":"容他说完","cue":"小小年纪你懂什么呀，还不住口！","short":"还不住口","description":"从王爷那边转过来，俯身问弘历。","source":"大清第一巴图鲁","line":"弘历，你说。","sayMs":0,"frames":[{"targets":{"F":69,"W":70,"G":58,"S":58,"D":81,"P":98,"E":72,"X":88,"A":53,"U":156,"M":82},"ms":770,"hold":0},{"targets":{"F":98,"W":119,"G":102,"S":71,"D":69,"P":95,"E":102,"X":58,"A":53,"U":156,"M":112},"ms":1100,"hold":0},{"targets":{"F":101,"W":100,"G":83,"S":83,"D":68,"P":85,"E":88,"X":72,"A":53,"U":156,"M":71},"ms":880,"hold":0},{"targets":{"F":76,"W":128,"G":124,"S":59,"D":80,"P":99,"E":77,"X":83,"A":53,"U":156,"M":114},"ms":1240,"hold":0},{"targets":{"F":128,"W":82,"G":68,"S":112,"D":70,"P":87,"E":90,"X":70,"A":53,"U":156,"M":86},"ms":1030,"hold":0},{"targets":{},"ms":1650,"hold":0}],"subs":[[0,"弘历，你说。"],[2930,"王爷哪儿说得不对呀？"]],"original":{"bv":"BV1Shw4eWEo8","start":50.66,"end":57.2,"delay":0,"stem":"vocals"}},{"id":"kx_mercy","role":"弘历","name":"童言惊座","cue":"皇爷爷射杀了那么多野兽，难道就没有慈悲心怀了吗？","short":"没有慈悲心吗","description":"双眉一挑，停一下，转头看向王爷。","source":"大清第一巴图鲁","line":"（一怔，望向王爷）","sayMs":0,"frames":[{"targets":{"F":130,"W":130,"G":66,"S":66,"D":82,"P":89,"E":106,"X":54},"ms":620,"hold":0},{"targets":{"F":96,"W":128,"G":100,"S":59,"D":80,"P":96,"E":77,"X":83},"ms":620,"hold":0},{"targets":{},"ms":810,"hold":0}],"subs":[[0,"（一怔，望向王爷）"]],"silent":true},{"id":"kx_stop","role":"王爷","name":"护住弘历","cue":"弘历，你给我住口！谁教你说的这些混账话？","short":"这些混账话","description":"康熙先喝止王爷，再压低眉头。","source":"大清第一巴图鲁","line":"你住口！","sayMs":0,"frames":[{"targets":{"F":69,"W":70,"G":56,"S":56,"D":81,"P":98,"E":72,"X":88,"A":53,"U":156,"M":84},"ms":800,"hold":0},{"targets":{"F":74,"W":75,"G":54,"S":54,"D":71,"P":89,"E":98,"X":62,"A":53,"U":156,"M":112},"ms":900,"hold":0},{"targets":{"F":69,"W":70,"G":53,"S":53,"D":81,"P":98,"E":72,"X":88,"A":53,"U":156,"M":71},"ms":1050,"hold":0},{"targets":{"F":74,"W":75,"G":54,"S":54,"D":70,"P":89,"E":98,"X":62,"A":53,"U":156,"M":114},"ms":920,"hold":0},{"targets":{"F":69,"W":70,"G":53,"S":53,"D":80,"P":98,"E":72,"X":88,"A":53,"U":156,"M":86},"ms":890,"hold":0},{"targets":{},"ms":1430,"hold":0}],"subs":[[0,"你住口！"],[2170,"谁说弘历说的是混账话？"],[4970,"下去！"]],"original":{"bv":"BV1Shw4eWEo8","start":79.7,"end":85.43,"delay":0,"stem":"vocals"}},{"id":"kx_hunt","role":"王爷","name":"考考皇孙","cue":"嗻，儿臣告退。","short":"儿臣告退","description":"先点头，再向弘历发问。","source":"大清第一巴图鲁","line":"弘历，你说得有道理。","sayMs":0,"frames":[{"targets":{"F":101,"W":100,"G":83,"S":83,"D":68,"P":85,"E":88,"X":72,"A":53,"U":156,"M":86},"ms":940,"hold":0},{"targets":{"F":115,"W":118,"G":78,"S":77,"D":73,"P":88,"E":102,"X":58,"A":53,"U":156,"M":112},"ms":1050,"hold":0},{"targets":{"F":98,"W":119,"G":102,"S":71,"D":69,"P":95,"E":102,"X":58,"A":53,"U":156,"M":71},"ms":1160,"hold":0},{"targets":{"F":91,"W":90,"G":92,"S":92,"D":69,"P":89,"E":96,"X":64,"A":53,"U":156,"M":114},"ms":1040,"hold":0},{"targets":{"F":128,"W":82,"G":67,"S":112,"D":70,"P":82,"E":90,"X":70,"A":53,"U":156,"M":86},"ms":1100,"hold":0},{"targets":{"F":130,"W":130,"G":63,"S":63,"D":82,"P":89,"E":106,"X":54,"A":53,"U":156,"M":112},"ms":1200,"hold":0},{"targets":{"F":76,"W":128,"G":124,"S":59,"D":80,"P":99,"E":77,"X":83,"A":53,"U":156,"M":71},"ms":1130,"hold":0},{"targets":{},"ms":1950,"hold":0}],"subs":[[0,"弘历，你说得有道理。"],[4480,"你知道皇爷爷一生射杀了多少野兽啊？"]],"original":{"bv":"BV1Shw4eWEo8","start":92.05,"end":101.47,"delay":0,"stem":"vocals"}},{"id":"kx_right","role":"弘历","name":"追问是非","cue":"知道，一百三十五只老虎，一百三十二头野猪，其余不计其数。","short":"不计其数","description":"赞许地点头，故意板起脸。","source":"大清第一巴图鲁","line":"你记得不错。","sayMs":0,"frames":[{"targets":{"F":115,"W":118,"G":78,"S":77,"D":73,"P":88,"E":102,"X":58,"A":53,"U":156,"M":86},"ms":870,"hold":0},{"targets":{"F":101,"W":100,"G":83,"S":83,"D":68,"P":85,"E":88,"X":72,"A":53,"U":156,"M":112},"ms":880,"hold":0},{"targets":{"F":98,"W":119,"G":102,"S":71,"D":69,"P":95,"E":102,"X":58,"A":53,"U":156,"M":71},"ms":1160,"hold":0},{"targets":{"F":130,"W":130,"G":63,"S":63,"D":80,"P":89,"E":106,"X":54,"A":53,"U":156,"M":114},"ms":990,"hold":0},{"targets":{"F":128,"W":82,"G":67,"S":112,"D":70,"P":82,"E":90,"X":70,"A":53,"U":156,"M":86},"ms":1110,"hold":0},{"targets":{"F":71,"W":70,"G":53,"S":55,"D":81,"P":94,"E":72,"X":88,"A":53,"U":156,"M":112},"ms":1050,"hold":0},{"targets":{},"ms":1750,"hold":0}],"subs":[[0,"你记得不错。"],[2220,"那么你说说，皇爷爷射杀了那么多野兽，"],[5430,"是对，还是不对啊？"]],"original":{"bv":"BV1Shw4eWEo8","start":122.55,"end":129.97,"delay":0,"stem":"vocals"}},{"id":"kx_why","role":"弘历","name":"再设一问","cue":"对！我大清的祖先以狩猎为生，这是上天教给我们的谋生之道。","short":"谋生之道","description":"扬起一边眉毛，把问题又抛回来。","source":"大清第一巴图鲁","line":"可是皇爷爷已经贵为天子，富有四海，","sayMs":0,"frames":[{"targets":{"F":128,"W":82,"G":67,"S":112,"D":70,"P":82,"E":90,"X":70,"A":53,"U":156,"M":86},"ms":890,"hold":0},{"targets":{"F":130,"W":130,"G":63,"S":63,"D":82,"P":89,"E":106,"X":54,"A":53,"U":156,"M":112},"ms":1040,"hold":0},{"targets":{"F":76,"W":128,"G":122,"S":59,"D":80,"P":99,"E":77,"X":83,"A":53,"U":156,"M":71},"ms":1080,"hold":0},{"targets":{"F":115,"W":118,"G":78,"S":77,"D":73,"P":88,"E":102,"X":58,"A":53,"U":156,"M":114},"ms":1150,"hold":0},{"targets":{"F":128,"W":82,"G":67,"S":112,"D":70,"P":82,"E":90,"X":70,"A":53,"U":156,"M":86},"ms":1080,"hold":0},{"targets":{"F":98,"W":119,"G":102,"S":71,"D":69,"P":93,"E":102,"X":58,"A":53,"U":156,"M":112},"ms":970,"hold":0},{"targets":{},"ms":1314,"hold":0}],"subs":[[0,"可是皇爷爷已经贵为天子，富有四海，"],[4840,"用不着以狩猎为生了呀。"]],"original":{"bv":"BV1Shw4eWEo8","start":147.08,"end":154.29,"delay":0,"stem":"vocals"}},{"id":"kx_hero","role":"弘历","name":"第一巴图鲁","cue":"这是皇爷爷不忘本，皇爷爷是我大清的第一巴图鲁！","short":"第一巴图鲁","description":"先不敢相信，继而仰头大笑，招弘历上前。","source":"大清第一巴图鲁","line":"第一巴图鲁？","sayMs":0,"frames":[{"targets":{"F":128,"W":82,"G":67,"S":112,"D":70,"P":82,"E":90,"X":70,"A":53,"U":156,"M":86},"ms":880,"hold":0},{"targets":{"F":130,"W":130,"G":63,"S":63,"D":82,"P":89,"E":106,"X":54,"A":53,"U":156,"M":112},"ms":1070,"hold":0},{"targets":{"F":124,"W":124,"G":60,"S":60,"D":84,"P":90,"E":75,"X":85,"A":53,"U":156,"M":120},"ms":930,"hold":0},{"targets":{"F":91,"W":90,"G":92,"S":92,"D":73,"P":89,"E":96,"X":64,"A":53,"U":156,"M":114},"ms":940,"hold":0},{"targets":{"F":124,"W":124,"G":60,"S":60,"D":84,"P":90,"E":75,"X":85,"A":53,"U":156,"M":120},"ms":940,"hold":0},{"targets":{"F":115,"W":118,"G":78,"S":77,"D":73,"P":88,"E":102,"X":58,"A":53,"U":156,"M":112},"ms":1100,"hold":0},{"targets":{"F":128,"W":82,"G":67,"S":112,"D":70,"P":82,"E":90,"X":70,"A":53,"U":156,"M":71},"ms":1100,"hold":0},{"targets":{"F":130,"W":130,"G":63,"S":63,"D":82,"P":89,"E":106,"X":54,"A":53,"U":156,"M":114},"ms":1250,"hold":0},{"targets":{"F":101,"W":100,"G":83,"S":83,"D":68,"P":85,"E":88,"X":72,"A":53,"U":156,"M":86},"ms":1200,"hold":0},{"targets":{"F":98,"W":119,"G":102,"S":71,"D":69,"P":95,"E":102,"X":58,"A":53,"U":156,"M":112},"ms":1200,"hold":0},{"targets":{"F":115,"W":118,"G":78,"S":77,"D":73,"P":88,"E":102,"X":58,"A":53,"U":156,"M":71},"ms":1090,"hold":0},{"targets":{"F":130,"W":130,"G":63,"S":63,"D":82,"P":89,"E":106,"X":54,"A":53,"U":156,"M":114},"ms":1160,"hold":0},{"targets":{"F":124,"W":124,"G":60,"S":60,"D":84,"P":90,"E":75,"X":85,"A":53,"U":156,"M":120},"ms":1030,"hold":0},{"targets":{"F":91,"W":90,"G":92,"S":92,"D":73,"P":89,"E":96,"X":64,"A":53,"U":156,"M":112},"ms":960,"hold":0},{"targets":{"F":115,"W":118,"G":78,"S":77,"D":73,"P":88,"E":102,"X":58,"A":53,"U":156,"M":71},"ms":1030,"hold":0},{"targets":{},"ms":1290,"hold":0}],"subs":[[0,"第一巴图鲁？"],[1700,"（仰头大笑）"],[4900,"朕一生封了多少人为巴图鲁，"],[8450,"还是第一次听人家说朕是巴图鲁。"],[11800,"而且是第一巴图鲁！"],[13800,"来，来，来！"]],"original":{"bv":"BV1Shw4eWEo8","start":168.27,"end":184.48,"delay":0,"stem":"vocals"}}];
+  throw Error('离线仿真版不连接实机');
+}
+function pollSoon(delay=0) {
+  clearTimeout(timer);
+  timer=setTimeout(poll,delay);
+}
+async function poll() {
+  const version=revision;
+  try {
+    const s=await api('/status');
+    if (version!==revision) return;
+    if (typeof s.busy!=='boolean') throw Error();
+    if(s.unreachable)throw Error();
+    const changed= !healthy || info?.ready!==s.ready || info?.busy!==s.busy;
+    info=s; healthy=true;
+    if (expo && !own) {
+      // Another window can acquire the theatre even while we are resting.
+      const taken=s.busy || (s.castState && s.castState!=='off');
+      if (taken || (expo.live && (s.ready!==true || s.castState!=='off' || !Number.isInteger(s.run) || s.run!==expo.run))) {
+        cancelExpo('轮播已停止，实机连接或控制状态已变化。');
+        if (preview) {result(preview,false); preview=null}
+        if (!s.ready) live=false;
+      } else if (expo.checking) {
+        expo.checking=false;
+        playExpoItem(expo);
+      }
+    }
+    if (own && own.run!=null && !stopping) {
+      const same=s.run===own.run && (!own.expo || s.id===own.scene.id);
+      const available=!own.expo || (s.ready===true && s.castState==='off');
+      if (same && s.busy && !available) {stopNow('实机状态异常。'); return}
+      if (!s.busy || !same) {
+        const success=same && available && s.success===true && !s.busy;
+        cancelAnimationFrame(animation);
+        result(own,success);
+        own=null;
+        if (!success) live=false;
+        if(success && s.voice==='配音未发出') notice('动作已完成，Q1 配音未发出，请检查语音服务。',true);
+        else notice(s.message || (success?'实机表演完成':'表演中止，请检查设备。'), !success);
+      } else {
+        mirror(own,s.step,s.stepMs);
+        notice(own.game && s.step>=0 ? '实机正在表演…' : (s.message || '实机准备中…')+(s.voice?.startsWith('Q1')?' · '+s.voice:''));
+      }
+    } else if (!own && !stopping && !unconfirmed && changed) {
+      if (s.busy) {
+        if (preview) {result(preview,false); preview=null}
+        notice('另一个页面正在控制实机。需要中止时可按停止。', true);
+      } else if (!preview) {
+        if (!s.ready) live=false;
+        ready();
+      }
+    }
+    if (!s.ready && !s.busy && s.run>0 && !s.success) {
+      unconfirmed=true; live=false;
+      notice(s.message || '停止未确认，请检查设备。',true);
+    }
+  } catch {
+    if (version!==revision) return;
+    healthy=false; live=false;
+    if (expo?.live) cancelExpo('实机连接中断，轮播已停止。');
+    if ((own || duet.token) && !stopping) {stopNow('状态连接中断。'); return}
+    if (!preview && !unconfirmed && !stopping && scenes.size) ready();
+  }
+  if (version===revision) {
+    controls();
+    pollSoon(own || info?.busy ? 130 : 1100);
+  }
+}
+async function start(id,game='',session=null,text='') {
+  const original=scenes.get(id);
+  if (busy(session) || !original || (live && (!healthy || !info?.ready))) return;
+  const scene=text?{...original,line:text,subs:null,original:null,jaw:null}:original;
+  const job=jobFor(scene,game,strength);
+  job.text=text;
+  job.expo=session;
+  job.audio=live && $('sound').value!=='mute'?'robot':'mute';
+  introduce(job);
+  job.started=performance.now();
+  if (!live) {
+    preview=job;
+    notice('离线播放中 · '+strength+'%');
+    controls(); animation=requestAnimationFrame(previewFrame); return;
+  }
+  revision++; clearTimeout(timer);
+  own=job; controls(); notice('正在请求实机表演…');
+  try {
+    const payload={id,strength,sound:job.audio==='robot',token:scene.role?duet.token:null};
+    if (session && payload.sound && info?.expoAudio>0) payload.expo=true;
+    if (text) payload.text=text;
+    const response=await api('/play',payload);
+    if (own!==job || stopping) return;
+    if (!response.ok && response.error) {
+      own=null; live=false;
+      result(job,false); notice(response.error,true);
+    } else if (response.ok && Number.isInteger(response.run)) {
+      job.run=response.run;
+      notice('实机准备中…');
+    } else throw Error();
+    controls(); pollSoon();
+  } catch {
+    if (own===job && !stopping) stopNow('启动回执未收到。');
+  }
+}
+async function stopNow(reason='') {
+  if (stopping) return;
+  const wasExpo=!!expo;
+  cancelExpo(reason);
+  if (wasExpo && !own && !preview) {
+    // No play is in progress here. A global stop could interrupt another operator.
+    resetView(); controls(); notice(reason || '展会轮播已停止。'); return;
+  }
+  const reserved=duet.token;
+  endDuet('已停止。再次开麦可从当前句继续。',false,false);
+  if (preview) {result(preview,false); preview=null}
+  if (!reserved && !own && !info?.busy && !unconfirmed && !live) {
+    resetView(); controls(); notice('预览已停止。'); return;
+  }
+  revision++; clearTimeout(timer); cancelAnimationFrame(animation);
+  stopping=true; controls(); notice('正在请求实机停止…',true);
+  try {
+    const r=await api('/stop',{},5500);
+    if (!r.ok) throw Error();
+    unconfirmed=false;
+    notice(reason+'已发送停止请求，请确认小熊停下。', !!reason);
+  } catch {
+    unconfirmed=true;
+    notice('停止未确认，请立即检查设备。',true);
+  } finally {
+    if (own) result(own,false);
+    own=null; stopping=false; live=false;
+    resetView(); controls(); pollSoon();
+  }
+}
+$('stop').onclick=()=>stopNow();
+window.addEventListener('keydown',e=>{if (e.key==='Escape' && !e.repeat) stopNow()});
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden && expo) stopNow('页面已隐藏，轮播已停止。');
+});
+window.addEventListener('pagehide',()=>{
+  if (expo) {
+    cancelExpo('已离开页面，轮播已停止。');
+    if (preview) {result(preview,false); preview=null}
+  }
+  const reserved=duet.token;endDuet('已退出收音。',false,false);
+  if (own || reserved) fetch('/stop',{...postOptions({}),keepalive:true}).catch(()=>{});
+  live=false;
+});
+window.addEventListener('pageshow',e=>{ if (e.persisted) {live=false; controls(); pollSoon()} });
+for(const b of document.querySelectorAll('[data-sample]')){
+  b.onclick=()=>{if(!live && !busy())start(b.dataset.sample)};
+}
+$('ask').onclick=()=>start(Math.random()<.5?'yes':'no','ask');
+for (const guess of ['left','right']) $(guess).onclick=()=>start(Math.random()<.5?'left':'right',guess);
+resetView(); controls();
+api('/scenes.json').then(load).catch(()=>notice('表演单加载失败，请检查本地服务后刷新。',true)).finally(()=>pollSoon());
+</script>
+</body>
+</html>

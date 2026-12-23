@@ -1,0 +1,368 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<title>毛眉齐 | 动作捕捉排练室 萌偶科技 上海戏剧学院 同济子豪兄</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" id="siteIcon" type="image/svg+xml" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#213c34;background:#f5f3ed;font:15px/1.5 "PingFang SC",sans-serif}header{background:#fffdf9;border-bottom:1px solid #dfdfd5}.wrap{width:min(1260px,94vw);margin:auto}.bar,.row,.group{display:flex;align-items:center;gap:12px}.sub{color:#65766d;font-size:13px}.grow{flex:1}button,input{font:inherit}button{background:#fffdf8;padding:11px 19px;border:1px solid #ccdad1;color:#1d493b;border-radius:12px;font-weight:650;cursor:pointer}button:hover:not(:disabled){filter:brightness(.93)}button:disabled{opacity:.45;cursor:default}button.primary{background:#10604e;color:white;border-color:transparent}#stop{background:#b3362d;color:white;border:0}kbd{font:12px Menlo;opacity:.9}.status{color:#315c49;background:#edf1e9;border-radius:18px;font-size:13px;padding:7px 14px}.status.live{background:#ffdeb8;color:#813700}.main{display:grid;grid-template-columns:minmax(360px,1.27fr) minmax(440px,1fr);gap:22px;padding:23px 0}
+.screen{border-radius:23px;background:#132c27;position:relative;overflow:hidden;display:flex;flex-direction:column;color:#fffdf6;min-height:520px}.stage{position:relative;flex:1;min-height:450px;display:grid;place-items:center;background:radial-gradient(ellipse at center,#294c44,#102621)}
+#preview{position:absolute;height:100%;width:100%;object-fit:contain}
+#empty{text-align:center;padding:14px}#empty svg{max-width:225px;width:60%}h1{font:700 clamp(26px,2.4vw,38px) "Songti SC",serif;letter-spacing:.06em;margin:14px 0 12px}
+#empty p{color:#c7d6ca;margin:7px 0 22px}#empty button{background:#ffda91;border:0;color:#273a30;padding:13px 32px}
+.strip{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;gap:8px;font-size:13px}.strip b{color:#fcd89c;font-weight:600}.strip span{color:#c4d2c8}.t{font:12px Menlo}
+#steps{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:#122c28eb;color:white;max-width:94%;width:max-content;text-align:center;padding:8px 15px;border-radius:16px;font-size:14px}
+.panel{display:grid;gap:14px}.card{background:#fffefa;border-radius:19px;padding:18px 21px;border:1px solid #e0e1d6}.row{justify-content:space-between}h2{font-size:17px;margin:0}.setup p{font-size:14px;color:#506259;margin:9px 0 15px}.setup button{flex:1;padding:11px 5px}#progress{background:#e8ebe2;height:4px;margin-top:14px;border-radius:6px;overflow:hidden}#progress i{background:#d78632;display:block;width:0;height:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 24px;margin:18px 0 14px}.track{position:relative;height:6px;border-radius:5px;background:#e7ece5;margin-top:5px}.track b{height:100%;display:block;background:#3e9074;border-radius:5px}.track i{height:12px;width:3px;background:#e28329;position:absolute;top:-3px;border-radius:3px}.meta{display:flex;justify-content:space-between;align-items:center;font-size:13px}.meta em{font:11px Menlo;color:#718378;margin:0 5px}.meta output{font:600 13px Menlo}.meter:last-child{grid-column:1/-1}
+.opts{display:flex;gap:15px;flex-wrap:wrap;align-items:center;margin-top:11px;font-size:14px}.opts label{display:flex;gap:5px;align-items:center}input{accent-color:#15735d}#gain{width:100%;min-width:80px}#err{color:#992f23;font-size:14px;line-height:1.65;margin-top:8px}.help{font-size:13px;color:#596c62;line-height:1.8;margin:12px 0 0}.strip button{background:none;border:1px solid #537268;color:white;padding:6px 13px;font-size:13px}footer{color:#65766d;font-size:13px;padding-bottom:20px}.corner{color:#f0b559}
+@media(min-width:1100px){.stage{min-height:min(63vh,695px)}}
+@media(max-width:900px){.main{grid-template-columns:1fr}.screen{min-height:auto}.stage{min-height:0;aspect-ratio:1}.wrap{max-width:690px}.bar{gap:7px}.status{font-size:12px;padding:6px 9px}#stop{padding:10px}.main{padding-top:12px;gap:12px}}
+@media(max-width:530px){.bar kbd,.t{display:none}.card{padding:14px}.strip{font-size:12px}#empty svg{width:40%}#steps{font-size:12px}.grid{gap:10px 15px}.meta em{font-size:10px}}
+#mode{display:flex;padding:4px;border-radius:12px;background:#ecefe8;gap:3px;margin-top:12px}#mode button{font-size:14px;background:transparent;border:0;padding:8px}#mode [aria-pressed=true]{background:#195847;color:#fff}
+.wrap{width:min(1520px,96vw)}
+@media(min-width:961px){.main{grid-template-columns:minmax(0,1fr) clamp(440px,34vw,510px);align-items:start}.screen{position:sticky;top:10px}}
+.stage{min-height:0;aspect-ratio:16/9;flex:none}.screen{min-height:0}
+#view,#source{background:#24473f;color:white;border:1px solid #54746a;border-radius:9px;padding:6px;font:inherit;max-width:100%;height:36px;cursor:pointer}
+.inputs{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+#source{color:#ffda91;font-weight:600;max-width:min(226px,39vw);min-width:0;text-overflow:ellipsis}
+#refreshSources{padding:0;display:grid;place-items:center;border-radius:9px;width:32px;height:36px;color:#d6eee5;flex:none}
+#refreshSources:hover{background:#30564e}
+#source:disabled,#view:disabled{cursor:default;opacity:.65}
+@media(max-width:530px){.inputs{flex:1}#source{flex:1;max-width:100%;width:0}}
+.strip{padding:11px 15px;flex-wrap:wrap}.strip .t{margin-left:auto}
+[hidden]{display:none!important}.armopts{display:flex;gap:10px;flex-wrap:wrap;margin-top:7px}
+#empty svg{height:clamp(72px,11vw,160px)}#empty{max-height:100%}
+@media(max-width:600px){#empty svg{display:none}#empty h1{font-size:22px;margin:4px 0}#empty p{font-size:13px;margin-bottom:10px}.strip{padding:9px}.stage{min-height:168px}}
+
+.switches{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;margin:16px 0}
+.switches label{display:flex;align-items:center;justify-content:space-between;font-weight:550;cursor:pointer;font-size:14px;gap:6px}
+.switches input{appearance:none;margin:0;width:39px;height:23px;border-radius:16px;background:#bec9c4;cursor:pointer;flex:none;transition:background .15s}
+.switches input:checked{background:#15735d}
+.switches input:before{content:"";display:block;margin:3px;border-radius:50%;background:white;width:17px;height:17px;box-shadow:0 1px 3px #0003;transition:transform .15s}
+.switches input:checked:before{transform:translateX(16px)}
+.switches input:disabled{opacity:.65;cursor:default}
+.switches .auto{grid-column:1/-1;border-top:1px solid #dfe9df;padding-top:12px}
+#preview.original{transform:scaleX(-1)}
+#status{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(21px,2.2vw,34px);font-weight:750;letter-spacing:.04em;padding:12px 15px;line-height:1.25;text-align:center;background:#37534c;color:white;overflow-wrap:anywhere}
+#status:before{content:"";width:.43em;height:.43em;border-radius:50%;background:currentColor;flex:none}
+#status[data-kind=live]{background:#007451}
+#status[data-kind=wait]{background:#ffd17e;color:#493111}
+#status[data-kind=error]{background:#b32d27}
+#steps{font-size:clamp(20px,2.35vw,34px);font-weight:750;line-height:1.25;letter-spacing:.025em;max-width:92%;box-sizing:border-box;padding:.32em .72em;text-wrap:balance}
+#err:empty{display:none}
+@media(max-width:410px){.switches{column-gap:10px}.switches label{font-size:13px}}
+#thumbMark{position:absolute;transform:translate(-50%,-50%);width:clamp(54px,6.7vw,86px);aspect-ratio:1;pointer-events:none;border-radius:50%;box-shadow:0 0 0 2px #0a2b2980;background:conic-gradient(#ffda6d var(--fill),#082e2cad 0);padding:6px}
+#thumbMark span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#112c29f5;color:white;font:bold clamp(21px,2.5vw,38px)/1 system-ui}
+#thumbMark[data-ok=true]{background:#a3ffce}
+#thumbMark[data-ok=true] span,#steps[data-stage=ok]{background:#007451;color:white}
+#steps[data-stage=hold]{color:#ffdf81}
+/* 毛眉齐 · 动作捕捉排练室 */
+.bar{padding:9px 0;gap:12px}
+#mascot{width:46px;height:auto;flex:none}
+.identity{display:flex;align-items:center;gap:20px;line-height:1.2}
+.wordmark,.credits{display:flex;align-items:center;white-space:nowrap}
+.wordmark{font-size:20px;font-weight:600;letter-spacing:.035em;color:#244a41}
+.wordmark strong{font-size:26px;font-weight:800;letter-spacing:.06em;color:#0c5046}
+.wordmark .pipe{font:300 21px/1 sans-serif;color:#9eb2a8;margin:0 12px}
+.credits{color:#516d63;font-size:14px;font-weight:500;letter-spacing:.05em;gap:16px;border-left:1px solid #ccd8d1;padding:2px 0 2px 20px}
+#stop{margin-left:auto;flex:none;white-space:nowrap}
+@media(max-width:900px){
+ .bar{gap:9px}
+ .identity{gap:12px}
+ .wordmark{font-size:17px}.wordmark strong{font-size:22px}
+ .wordmark .pipe{margin:0 8px}
+ .credits{font-size:12px;gap:10px;padding-left:12px}
+}
+@media(max-width:660px){
+ .identity{flex-direction:column;align-items:flex-start;gap:4px}
+ #mascot{width:42px}.wordmark{font-size:15px}.wordmark strong{font-size:19px}
+ .wordmark .pipe{font-size:16px;margin:0 6px}
+ .credits{border:0;padding:0;font-size:11px;letter-spacing:.015em;gap:8px}
+ .bar #stop{font-size:14px;padding:10px}
+}
+@media(max-width:370px){
+ .bar{gap:6px}#mascot{width:34px}
+ .wordmark{font-size:13px}.wordmark strong{font-size:16px}
+ .credits{font-size:10px;gap:6px}.bar #stop{padding:10px 7px}
+}
+</style>
+<header><div class="wrap bar">
+<svg id="mascot" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <rect width="96" height="96" rx="26" fill="#0c5046"/>
+  <path d="M12 26v-7q0-7 7-7h7M12 70v7q0 7 7 7h7M70 84h7q7 0 7-7v-7" fill="none" stroke="#85d8b6" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="79" cy="16" r="6" fill="#ff7153"/>
+  <g fill="#ffbd58">
+    <circle cx="26" cy="32" r="12"/><circle cx="69" cy="33" r="12"/>
+  </g>
+  <g fill="#a45928"><circle cx="26" cy="32" r="6.2"/><circle cx="69" cy="33" r="6.2"/></g>
+  <path fill="#ffca6d" d="M18 54C18 35 29 24 48 24S78 36 78 54C78 71 63 79 48 79S18 71 18 54Z"/>
+  <path fill="#fff1cf" d="M23 53C23 41 31 36 40 40Q48 44 56 40C65 36 73 41 73 53C73 66 60 76 48 76S23 66 23 53Z"/>
+  <g stroke="#36291c" stroke-linecap="round" fill="none">
+    <path d="M28 40Q34 33 42 37M54 42L67 38" stroke-width="6.8"/>
+    <path d="M36 50v2M60 50v2" stroke-width="6.6"/>
+    <path d="M48 61v3M41 65q4 3 7-1 5 5 10-2" stroke-width="3.1"/>
+  </g>
+  <path fill="#36291c" d="M41 57Q41 54 48 54T55 57Q55 60 48 63Q41 60 41 57Z"/>
+</svg>
+<div class="identity">
+  <div class="wordmark"><strong>毛眉齐</strong> <span class="pipe">|</span> <span>动作捕捉排练室</span></div>
+  <div class="credits"><span>萌偶科技</span> <span>上海戏剧学院</span> <span>同济子豪兄</span></div>
+</div>
+<button id="stop">■ 停止 <kbd>Esc</kbd></button></div></header>
+<main class="wrap main">
+<section class="screen"><div id="status" role="status" aria-live="polite">未连接</div><div class="strip">
+<div class="inputs">
+<select id="source" aria-label="选择摄像头" disabled><option value="facetime">FaceTime 高清相机</option></select>
+<button id="refreshSources" aria-label="刷新摄像头列表" title="刷新摄像头列表"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4M20 15a8.5 8.5 0 0 1-14 3l-3-4"/></svg></button>
+</div>
+<select id="view" aria-label="相机取景"><option value="wide">宽屏 16∶9</option><option value="balanced">均衡 4∶3</option><option value="square">全高 1∶1</option></select><span class="t" id="metrics">LOCAL　/　MAC</span></div>
+<div class="stage"><img id="preview" hidden alt="镜像预览"><div id="empty">
+<svg viewBox="0 0 230 154" fill="none" stroke="#ffda91" stroke-linecap="round" stroke-width="3"><path d="M15 50V30h21m158 0h21v20M15 110v20h21m158 0h21v-20" opacity=".6"/><path d="M75 58C75 1 155 1 155 58v25c0 21-25 43-40 43S75 104 75 83Zm15 81q25 12 50 0"/><path stroke-width="5" d="M88 59q8-8 17-5m20 9 16-4M97 71v2m35-2v2M103 94q15 13 26 0"/><path d="M43 90 30 58q-1-9 6-4l13 20 6-29q4-7 8 0l-6 39m-15-1q23-8 16 4l-9 6m-8-4q-12 3 2 21l12 1q12-6 10-21M187 90l13-32q1-9-6-4l-13 20-6-29q-4-7-8 0l6 39m15-1q-23-8-16 4l9 6m8-4q12 3-2 21l-12 1q-12-6-10-21"/></svg>
+<h1>你挑眉，它接戏</h1><p>请正对镜头</p>
+<button id="start">打开相机预览</button></div><div id="thumbMark" hidden aria-hidden="true"><span id="thumbIcon"></span></div><div id="steps" hidden></div></div>
+<div class="strip"><span id="line">未启用相机</span><button id="close" disabled>关闭相机</button></div></section>
+<div class="panel">
+<section class="card setup"><h2>跟随控制</h2>
+<div id="mode" role="group" aria-label="跟随模式"><button id="ears" aria-pressed="true">兔耳朵模式</button><button id="arms" aria-pressed="false">上肢模式</button></div>
+<div class="switches">
+<label>画面镜像<input id="selfie" type="checkbox" role="switch" checked aria-label="画面镜像"></label>
+<label>动作镜像<input id="swapSides" type="checkbox" role="switch" aria-label="动作镜像"></label>
+<label id="waistRow">腰部跟随<input type="checkbox" id="waist" role="switch" checked></label>
+<label id="highRow">大幅举手<input type="checkbox" id="high" role="switch" checked></label>
+<label class="auto">校准后自动跟随<input type="checkbox" id="autoLive" role="switch" checked></label>
+</div>
+<div class="group"><button id="cal" disabled>校准自然位</button><button class="primary" id="live" disabled>开始实机跟随</button></div>
+<div id="err" role="alert"></div></section>
+<section class="card"><div class="row"><h2>头部 11 路</h2><span class="sub">小熊自身左右</span></div><div class="grid" id="meters"></div>
+<div class="sub">绿色为目标，<b class="corner">橙线</b>和第二个数字为已发送角度，无机械位置反馈。</div></section>
+<section class="card"><h2>头颈灵敏度</h2><div class="row"><label for="yawGain">左右摇头</label><b id="yawGainText">3.0 ×</b></div><input style="width:100%" id="yawGain" type="range" min="5" max="30" step="1" value="30">
+<div class="row"><label for="pitchGain">上下点头</label><b id="pitchGainText">3.0 ×</b></div><input style="width:100%" id="pitchGain" type="range" min="5" max="30" step="1" value="30">
+<div class="sub">实机跟随中也可调节，松手生效。1.0 × 为原灵敏度。小幅转头即可，舵机限位不变。</div></section>
+<section class="card"><div class="row"><h2>眉毛和嘴角灵敏度</h2><b id="power">5.0 ×</b></div>
+<input aria-label="眉毛和嘴角灵敏度" style="width:100%" type="range" id="expression" min="10" max="50" value="50" step="1">
+<div class="sub">轻挑眉、微笑就能放大表情。自然位有抖动时往左调。</div></section>
+<section class="card"><div class="row"><h2>表演幅度</h2><b id="ratio">1.45 ×</b></div>
+<div class="row"><input aria-label="表演幅度" id="gain" type="range" min="55" max="145" value="145" step="5"></div>
+<div class="opts"><label><input type="checkbox" id="neck" checked>点头与摇头</label><span id="angles" class="sub"></span></div>
+</section>
+</div></main>
+<footer class="wrap">只在本机识别，不保存画面。实机跟随前请确认头颈周围留空、有人看护。离开页面会停止控制。紧急情况请现场断电。</footer>
+<script>
+const key='__KEY__',tab=crypto.randomUUID(),$=s=>document.getElementById(s);
+$('siteIcon').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent($('mascot').outerHTML);
+const channels={F:['左眉内','S6',68,132],W:['右眉内','S23',68,132],G:['左眉外','S7',46,154],S:['右眉外','S19',46,154],A:['左嘴角','S1',44,119],U:['右嘴角','S21',89,160],E:['左耳','S5',60,110],X:['右耳','S24',50,100],D:['俯仰','S4',67,84],P:['偏航','S16',73,107],M:['张嘴','S13',40,160]};
+$('meters').innerHTML=Object.entries(channels).map(([k,[name,id]])=>'<div class="meter" id="ch'+k+'"><div class="meta"><span>'+name+'<em>'+id+'</em></span><output>–</output></div><div class="track"><b></b><i hidden></i></div></div>').join('');
+$('selfie').onchange=()=>$('preview').classList.toggle('original',!$('selfie').checked);
+function banner(label,kind){
+ const el=$('status');
+ if(el.textContent!==label)el.textContent=label;
+ el.setAttribute('data-kind',kind);
+}
+let clickedTicket=null,autoClick=null,starting=false;
+let renewing=false,state={},busy=false,lastFrame=0,img='',dirty=false,loading=false;
+function showThumb(s){
+ const ring=$('thumbMark'),img=$('preview');
+ ring.hidden=!s.camera||s.active||!s.thumbPoint||!(s.thumb||s.thumbOK);
+ if(ring.hidden)return;
+ const [x,y,ratio]=s.thumbPoint;
+ const w=img.clientWidth,h=img.clientHeight;
+ const vw=Math.min(w,h*ratio),vh=vw/ratio;
+ const edge=ring.offsetWidth/2+6;
+ const keep=(n,limit)=>Math.max(edge,Math.min(limit-edge,n));
+ const px=w/2+(x-.5)*vw*($('selfie').checked?-1:1);
+ const py=h/2+(y-.5)*vh;
+ ring.style.left=keep(px,w)+'px';
+ ring.style.top=keep(py<edge*2.3?py+edge*1.3:py-edge*1.3,h)+'px';
+ ring.style.setProperty('--fill',(s.thumbOK?100:s.thumb)+'%');
+ ring.setAttribute('data-ok',String(!!s.thumbOK));
+ $('thumbIcon').textContent=s.thumbOK?'✓':'👍';
+}
+let sourceList='',switching=false;
+function showSources(s){
+ if(!s.sources)return;
+ const menu=$('source'), list=JSON.stringify([s.sources,s.source]);
+ if(sourceList!==list && menu.replaceChildren){
+  sourceList=list;
+  const options=Object.entries(s.sources).map(([id,name])=>new Option(name,id));
+  if(!s.sources[s.source]){
+   const missing=new Option(options.length?'请选择摄像头':'未发现摄像头',s.source);
+   missing.disabled=true;options.unshift(missing);
+  }
+  menu.replaceChildren(...options);
+ }
+ if(!switching && menu.value!==s.source)menu.value=s.source;
+ menu.title=s.active?'回正并断开后可切换相机':s.sources[s.source]||'选择摄像头';
+ menu.disabled=s.active||starting||switching||s.refreshing||!Object.keys(s.sources).length;
+ $('refreshSources').disabled=s.active||starting||switching||s.refreshing;
+}
+function show(s){
+ if(s.cameraEpoch<state.cameraEpoch)return;
+ state=s;
+ showSources(s);
+ const upper=s.mode==='arms',automatic=$('autoLive').checked;
+ const failed=!s.active&&/中止|失败|未确认|缺失|超时|中断/.test(s.robot);
+ const dropped=!s.active&&/已断开|并断开/.test(s.robot);
+ const frozen=s.active&&s.linkHold;
+ const paused=s.active&&s.robot==='实机跟随'&&(!s.face||upper&&!s.quality.includes('full'));
+ const posture=upper&&failed&&/请让小熊站稳|没有处于站立自然位|当前模式不允许|上肢仍在运动/.test(s.robot);
+ const retrying=/^连接失败|^板端初始化超时/.test(s.robot);
+ const resume=upper&&!s.active&&s.opened&&s.recovering&&automatic;
+ const waiting=upper&&!s.active&&s.opened&&(s.robot==='未连接'||retrying||posture||resume)&&s.warm;
+ const checking=({mode:'等待小熊进入站立模式',rest:'等待小熊双臂和腰部回位',feedback:'正在读取小熊状态',settling:'正在确认小熊姿态'})[waiting];
+ const hint=checking||(resume?(waiting==='ready'?'双臂下垂 · 自动续跟':'校准已保留 · 正在重连'):waiting&&({loading:'预览中 · 正在连接小熊',ready:s.autoPending?'双臂下垂 · 自动跟随':'预览中 · 小熊就绪',offline:'小熊未连接 · 自动重试中'})[s.warm]);
+ const status=hint||(posture?'上次启动未通过姿态检查':frozen?'网络波动 · 保持动作':paused?'已连接 · 等待入镜':failed?(/未确认|缺失/.test(s.robot)?'状态未确认':'已断开'):dropped?'已断开':s.robot);
+ banner(status,(failed&&!hint)||dropped||waiting==='offline'?'error':checking||frozen||paused||waiting==='loading'?'wait':s.active?(s.robot==='实机跟随'?'live':'wait'):'idle');
+ $('line').textContent=resume?'已保留自然位':waiting==='offline'?'请检查小熊的网络和板端服务':failed&&!hint?s.robot:s.camera?(s.face?'已跟踪':'等待入镜'):s.line;
+ $('start').disabled=s.worker;$('close').disabled=!s.opened;
+ $('autoLive').disabled=s.active;
+ $('start').textContent=s.worker?'准备中…':automatic&&s.mode==='arms'?'开相机 · 校准后实机跟随':'打开相机预览';
+ $('empty').hidden=s.camera;$('preview').hidden=!s.camera;$('steps').hidden=!s.camera;
+ if(!s.camera && img){URL.revokeObjectURL(img);img='';$('preview').removeAttribute('src')}
+ $('metrics').textContent=s.camera?s.fps+' FPS　/　处理 '+s.latency+' ms':'LOCAL　/　MAC';
+ $('cal').disabled=!s.camera||s.active||s.calibrating;$('cal').textContent=s.calibrating?'校准中…':s.calibrated?'重设自然位':'校准自然位';
+ $('live').disabled=starting||(!s.active&&(!s.ready||!!checking));$('live').textContent=s.active?'回正并断开':starting?'正在启动…':'开始实机跟随';
+ let prompt='';
+ showThumb(s);
+ $('steps').setAttribute('data-stage',s.thumbOK?'ok':s.thumb?'hold':'');
+ if(!s.active){
+  if(!upper&&s.thumbOK)prompt='✓ 点赞成功 · 放下手';
+  else if(!upper&&s.thumb)prompt='👍 保持手势  '+s.thumb+'%';
+  else if(!upper&&s.gestureCal&&!s.progress)prompt='正视镜头 · 放松表情';
+  else if(s.calibrating){
+   const progress=s.progress?'校准 '+s.progress+'%':'';
+   prompt=[s.calHint,progress].filter(Boolean).join(' · ')||'保持自然姿势';
+  }
+  else if(s.interruption)prompt=s.interruption;
+  else if(upper&&!s.calibrated&&s.calHint)prompt=s.calHint;
+  else if(!s.face)prompt='请正对镜头';
+  else if(upper){
+   if(!s.calibrated||!s.ready)prompt='双臂自然下垂 · 双手入镜';
+   else if(resume)prompt=waiting==='ready'?'正在恢复跟随':'保持双臂下垂';
+   else if(s.autoPending)prompt='✓ 校准完成';
+   else if(!checking&&waiting==='ready')prompt='点击开始实机跟随';
+  }
+  else if(!s.calibrated||failed||dropped)prompt=waiting?'':'👍 竖拇指校准';
+
+ }else if(upper&&!frozen&&s.robot==='实机跟随'&&s.paws){
+  const open=['l','r'].filter(k=>s.paws[k]);
+  if(open.length){
+   const keys=open.map(k=>(k==='l')!==s.cfg.mirror?'I':'K');
+   const ack=keys.every(k=>s.pawAck?.[k]===true);
+   prompt='✌ '+(keys.length===2?'双掌':keys[0]==='I'?'左掌':'右掌')+(ack?' · 已下发':' · 已识别');
+  }
+ }
+ $('steps').textContent=prompt;$('steps').hidden=!s.camera||!prompt;
+ $('view').value=s.view;$('view').disabled=s.active||s.calibrating;
+ $('preview').parentNode.style.aspectRatio=({wide:'16/9',balanced:'880/664',square:'1/1'})[s.view];
+ for(const id of ['waist','high']){
+  $(id+'Row').hidden=!upper;
+  $(id).disabled=s.active||s.calibrating;
+  $(id).checked=s[id];
+ }
+ if(s.camera&&!loading)frames();
+ for(const m of ['ears','arms']){$(m).disabled=s.active||s.calibrating;$(m).setAttribute('aria-pressed',String(m===s.mode))}
+ $('swapSides').checked=s.cfg.mirror;
+ $('swapSides').disabled=s.active||starting;
+ for(const id of ['yawGain','pitchGain']){
+  if(!$(id).adjusting){
+   $(id).value=Math.round(s.cfg[id]*10);
+   $(id+'Text').textContent=s.cfg[id].toFixed(1)+' ×';
+  }
+ }
+ for(const k of ['gain','neck','expression'])$(k).disabled=s.active;
+ if(!dirty){$('expression').value=Math.round(s.cfg.expression*10);$('gain').value=Math.round(s.cfg.gain*100);$('neck').checked=s.cfg.neck}
+ $('power').textContent=($('expression').value/10).toFixed(1)+' ×';
+ $('ratio').textContent=($('gain').value/100).toFixed(2)+' ×';
+ $('angles').textContent=s.face&&s.calibrated&&s.cfg.neck?'转头 '+s.head[0]+'°　俯仰 '+s.head[1]+'°':'';
+ for(const [k,[name,id,l,h]] of Object.entries(channels)){
+  let el=$('ch'+k),pct=v=>(v-l)/(h-l)*100+'%';
+  el.querySelector('output').textContent=s.pose[k]+'°'+(k in s.ack?' / '+s.ack[k]+'°':'');el.querySelector('b').style.width=pct(s.pose[k]);
+  let mark=el.querySelector('i');mark.hidden=!(k in s.ack);if(!mark.hidden)mark.style.left=pct(s.ack[k])
+ }
+}
+async function send(op,data,leave=false){
+ try{
+  const autoLive=!document.hidden&&$('autoLive').checked&&['start','preview','mode','source','cal','beat'].includes(op);
+  const r=await fetch('/act',{method:'POST',headers:{'Content-Type':'application/json','X-Studio':key},body:JSON.stringify({tab,op,data,autoLive}),keepalive:leave,signal:AbortSignal.timeout(1400)});
+  if(r.status===401){
+   if(!leave&&!renewing){renewing=true;location.reload()}
+   return
+  }
+  if(r.status===403){$('err').textContent='来源校验失败，请用 http://127.0.0.1:61311/ 直接打开。';return}
+  const s=await r.json();if(s.error){$('err').textContent=s.error;return s}
+  if(!leave){
+   $('err').textContent='';show(s);
+   if(op==='beat')clickAfterCalibration(s);
+   return s;
+  }
+ }catch(e){if(!leave){$('err').textContent='本地服务无响应，请检查终端。';banner('连接中断','error')}}
+}
+async function frames(){
+ if(loading||!state.camera||document.hidden||renewing)return;
+ loading=true;let delay=50;const epoch=state.cameraEpoch;
+ try{
+  let r=await fetch('/frame?after='+lastFrame,{headers:{'X-Studio':key},signal:AbortSignal.timeout(800)});
+  if(r.status===200&&state.camera){
+   const b=await r.blob();
+   if(epoch!==state.cameraEpoch||!state.camera)return;
+   lastFrame=Number(r.headers.get('X-Frame'));let old=img;delay=0;img=URL.createObjectURL(b);$('preview').src=img;if(old)URL.revokeObjectURL(old)
+  }
+ }catch{}finally{loading=false;if(state.camera&&!document.hidden)setTimeout(frames,delay)}
+}
+$('high').onchange=()=>send('high',$('high').checked);
+$('autoLive').onchange=()=>{send($('autoLive').checked?'enableAuto':'cancelAuto')};
+$('view').onchange=()=>send('view',$('view').value);
+$('refreshSources').onclick=()=>send('refreshSources');
+$('source').onchange=async()=>{
+ const id=$('source').value;
+ switching=true;showSources(state);
+ try{await send('source',id)}finally{switching=false;showSources(state)}
+};
+$('waist').onchange=()=>send('waist',$('waist').checked);
+for(const m of ['ears','arms'])$(m).onclick=()=>send('mode',m);
+$('swapSides').onchange=()=>{
+ if(!state.cfg||state.active||starting)return;
+ return send('settings',{...state.cfg,mirror:$('swapSides').checked});
+};
+for(const op of ['start','cal','stop','close'])$(op).onclick=()=>{previewOnLoad=false;return send(op)};
+function clickAfterCalibration(s){
+ const button=$('live');
+ if(!s.autoTicket||s.autoTicket===clickedTicket||!s.camera||!s.opened||s.active||
+    (s.cameraEpoch!=null && (s.cameraEpoch!==state.cameraEpoch||switching))||
+    !s.calibrated||s.calibrating||!s.ready||button.disabled||document.hidden||
+    !$('autoLive').checked)return;
+ clickedTicket=autoClick=s.autoTicket;
+ try{button.click()}finally{autoClick=null}
+}
+$('live').onclick=async()=>{
+ if(starting)return;
+ if(state.active)return send('park');
+ starting=true;
+ $('live').disabled=true;
+ $('live').textContent='正在启动…';
+ try{await send('live',autoClick)}finally{starting=false}
+};
+for(const axis of ['yawGain','pitchGain']){
+ const slider=$(axis);
+ slider.oninput=()=>{slider.adjusting=true;$(axis+'Text').textContent=(slider.value/10).toFixed(1)+' ×'};
+ slider.onchange=async()=>{await send('neckGain',{axis,value:slider.value/10});slider.adjusting=false};
+}
+$('expression').oninput=()=>{dirty=true;$('power').textContent=($('expression').value/10).toFixed(1)+' ×'};
+$('gain').oninput=()=>{dirty=true;$('ratio').textContent=($('gain').value/100).toFixed(2)+' ×'};
+for(const id of ['neck','gain','expression'])$(id).onchange=async()=>{dirty=true;await send('settings',{mirror:state.cfg.mirror,neck:$('neck').checked,gain:$('gain').value/100,expression:$('expression').value/10});dirty=false};
+document.onkeydown=e=>{if(e.key==='Escape')$('stop').click()};
+function leave(){if(state.opened||state.active||busy)send('hide',null,true)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});window.addEventListener('pagehide',leave);
+// First visible load opens the preview once. Do not reopen after a manual close.
+let previewOnLoad=true,retries=0;
+async function beat(){
+ if(document.hidden||busy)return;
+ busy=true;
+ try{
+  if(previewOnLoad){
+   previewOnLoad=false;
+   const s=await send('preview');
+   // A refreshed tab may need to wait for the preceding camera thread to exit.
+   if(s&&!document.hidden&&retries++<45&&
+       (s.error?.includes('另一个窗口')||(!s.error&&s.worker&&!s.opened)))previewOnLoad=true;
+  }else await send('beat');
+ }finally{busy=false}
+}
+beat();setInterval(beat,40);window.addEventListener('pageshow',()=>{if(!document.hidden)beat()})
+</script></html>

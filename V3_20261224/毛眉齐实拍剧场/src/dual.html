@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>毛眉齐 · 实拍表情</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f5ec;color:#163e37;font-family:"PingFang SC",sans-serif}header{background:#123e36;color:ivory;padding:32px 0 26px}main,.banner{width:min(1210px,93%);margin:auto}h1{font:900 clamp(29px,4.7vw,54px) "Songti SC",serif;letter-spacing:.05em;margin:13px 0 7px}.tag{display:flex;align-items:center;color:#ffda94;font-size:14px;letter-spacing:.08em;gap:10px;font-weight:bold}.tag i{width:10px;height:10px;border:2px solid #faab84;background:#ee6345;border-radius:100%}.banner p{color:#cde1d5;margin:0;line-height:1.8;font-size:14px}button,a,input{font:inherit;color:inherit;border:0;background:none}button,a{cursor:pointer;font-weight:600}a{color:#9e4d30;text-decoration:none}button:hover,a:hover{color:#be5534}button:disabled{opacity:.32}button.on{background:#15483d;color:white}.row,nav,.btns,footer,.head{display:flex;flex-wrap:wrap;align-items:center;gap:9px}.row,.head,footer{justify-content:space-between}.row{margin:24px 0 17px}.head h2{font-size:21px;margin:0}.row strong{font-size:21px}.btns button,input,nav button,footer button,dialog button{padding:9px 15px;border:1px solid #d8dad0;border-radius:23px;font-size:14px;background:#fffef8}input{width:208px}.note{font-size:13px;line-height:1.8;color:#637369;margin:16px 0}#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.card{border:1px solid #e4dfd2;text-align:left;border-radius:18px;background:#fffdf7;overflow:hidden;padding:0;align-self:start;min-width:0}.card:hover{border-color:#798f81}.frame{display:flex;background:#ece8dc;overflow:hidden}.frame img,.frame video{min-width:0;width:100%;flex:1;object-fit:contain;aspect-ratio:1.27}.duo img,.duo video,.one img,.one video{aspect-ratio:1}.frame .ref{background:#fff;object-fit:contain}.caption{padding:13px 16px;display:block}.caption b{font-size:17px}.sub{display:flex;align-items:center;justify-content:space-between;margin-top:6px;color:#64756d;font-size:12px;font-weight:500}.sub em{font:600 12px Menlo,monospace}.empty{grid-column:1/-1;padding:42px;text-align:center}footer{margin:24px 0 45px}dialog{width:min(940px,94vw);max-height:93dvh;color:inherit;border:none;border-radius:24px;background:#fffdf7;padding:20px}dialog::backdrop{background:#0a2420dc}dialog .frame{border-radius:15px;margin:15px auto 0;max-width:100%}dialog .frame>*{max-height:57vh}dialog .btns{justify-content:center;margin:18px 0 3px}#links{display:flex;gap:15px;flex-wrap:wrap;font-size:14px;justify-content:center}#label{text-align:center;margin:12px 0;font-size:14px}.foot{font-size:13px;color:#667469;margin:18px 0 32px;line-height:1.65}.head button{padding:6px 13px}.row input{min-width:100px}body:has(dialog[open]){overflow:hidden}@media(min-width:1050px){#grid.solo{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:900px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){#grid{grid-template-columns:1fr}header{padding:22px 0}.btns{gap:6px}.btns button,nav button,footer button{padding:8px 11px;font-size:13px}.row input{width:45%;flex:1}.row{gap:14px}.head h2{font-size:17px}.row .btns{width:100%}dialog{padding:14px}dialog .frame>*{max-height:44vh}h1{font-size:32px}}
+.btns button.on,nav button.on,dialog button.on{background:#15483d;color:white}button.on:hover{background:#236951}button.on:disabled{background:#526b60}#queue:not(:empty){background:#fffdf7;border:1px solid #ddd8c8;padding:15px 18px;border-radius:16px;margin-top:20px}#queue summary{cursor:pointer;font-weight:700}#queue p{font-size:14px;line-height:1.8}#queue small{color:#9a4c27}#queue a{text-decoration:underline}
+.frame .bearRef{object-fit:cover;object-position:50% 51%}
+nav{gap:6px}nav button{padding:7px 13px}nav button[data-top]{font-weight:700}
+#groups{width:100%;display:flex;gap:6px;overflow:auto;padding:5px 0;scrollbar-width:thin}
+#groups button{white-space:nowrap;font-size:13px;border:0;background:transparent}
+#groups button.on{color:#9b441f;background:#ffebd3}
+#groups button:hover{background:#f1e6d6}
+.card .duo{aspect-ratio:1.75;align-items:center;background:#fff}
+.card .duo img{width:50%;height:100%;min-width:0}
+.note{margin:10px 0 16px}
+#comment{font-weight:600;color:#90431a;line-height:1.6;text-align:center;font-size:14px}
+#comment:empty{display:none}
+
+#queue summary{line-height:1.7}
+#bookGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px;align-items:start}
+#bookGrid article{background:#f6f3ea;border-radius:12px;padding:14px;min-height:104px;display:flow-root}
+#bookGrid img{width:100px;height:100px;object-fit:contain;float:right;background:white;margin-left:8px;border-radius:9px}
+#bookGrid table{clear:both;font-size:12px;text-align:left;border-collapse:collapse;width:100%;margin:9px 0}
+#bookGrid th,#bookGrid td{padding:6px 4px;border-bottom:1px solid #d8d1be;overflow-wrap:anywhere}
+#bookGrid td:nth-child(2){white-space:nowrap}
+#bookGrid span,#queue .guide{font-size:12px;color:#6f715e}
+#bookGrid .peak{color:#903a18;background:#ffebd1}
+#queue button,#queue select,#queue input{font-size:14px;min-height:35px;border:1px solid #dfdace;padding:6px 10px;background:#fff;border-radius:12px;color:inherit;max-width:100%}
+#queue button:hover{background:#dbece5}
+#bookGrid button{margin-top:8px}
+.picker{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:14px}
+#quiz{max-width:670px;text-align:center}.clue{display:block;width:min(100%,48vh);margin:12px auto;border-radius:13px}#answer{font-size:15px;line-height:1.6}#guess{background:#ffe1b5;color:#773313;border-color:#e4c28e}#quiz button.on:disabled{opacity:1}@media(max-width:550px){.row .btns{flex-wrap:wrap}.row .btns input{width:100%;flex-basis:100%}}#compare{width:min(1240px,96vw)}#pairGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 0}#pairGrid img{display:block;width:100%;aspect-ratio:1;border-radius:14px;object-fit:cover}
+#pairGrid .sample{object-position:50% 51%}#pairGrid p{text-align:center;font-size:14px;margin:10px 0}
+.hint{text-align:center;font-size:14px;color:#914623;line-height:1.7}
+@media(max-width:780px){#pairGrid{grid-template-columns:1fr 1fr}#pairGrid p{font-size:12px;margin:5px 0}.row .btns{gap:4px}.row .btns button{padding:7px 9px}}
+/*EXTRA_CSS*/
+</style></head><body>
+<header><div class="banner"><div class="tag"><i></i> 实体小熊　/　摄像头记录</div><h1>毛眉齐 · 实拍表情</h1><p id="stat"></p></div></header>
+<main><section id="vault"></section><p id="feedback" role="status"></p><div id="queue"></div><div class="row"><strong id="count"></strong><div class="btns"><input type="search" placeholder="表情、编号、人物" id="q"><button id="compareBtn">同屏比较</button><button id="guess">猜熊心思</button><button id="pause">定格</button><button id="play" class="on">连续放映</button></div></div><nav id="nav"></nav><p class="note" id="info"></p><section id="grid"></section><footer><button id="prev">‹ 上一页</button><span id="pg"></span><button id="next">下一页 ›</button></footer><p class="foot">动图只用摄像头连续拍到的帧制作。旧录像的动作与这次编排分开计数。人物或梗图采用静态参考，熊的动作全部来自实拍。复现仅使用头部，历史片段按原分镜节选。</p></main><dialog id="compare"></dialog><dialog id="quiz"></dialog><dialog id="show"></dialog>
+<script>
+const DATA=__CATALOG__;
+const $=id=>document.getElementById(id),D=$('show');
+const inSession=t=>t.side&&t.time>='2026-12-21T20:38:00';
+const cuts=DATA.filter(t=>t.side),past=DATA.filter(t=>!t.side);
+const groups=Array.from(new Set(DATA.map(t=>t.group)));
+const names={B:'头部',S:'明星对照',M:'梗图对照',R:'历史实拍'};
+const notes={
+B221:'看两道眉峰从眉头滚到眉尾，再弹回来。',B501:'先礼后冷，注意眉毛和嘴角收回去的时间差。',
+S001:'先停住，再张嘴，像在等对方解释。',S003:'看眉毛的停顿，像是突然反应过来。',
+B502:'先看左右眉接力，再看两眉一起抬起。侧面能看清抬头的那一下。',
+B503:'先给笑，再收回去。和 B501 连看，留意嘴巴打开的时机。',
+B008:'单眉挑得很高，再左右转头。先看正面，再看侧面。',
+S002:'仰头和张嘴一起发力，远看也能读出笑意。',
+B009:'眉头压低，两边眉尾扬起来，张嘴之后更有气势。',
+B162:'转头时笑起来，笑意跟着下巴一起落下。侧面看得最清楚。',
+B482:'八字眉先垂下去，转头后再抬起来，笑意慢半拍。',
+B224:'盯住眉毛的两端，从外向内看一遍双峰交接。',
+B005:'眉峰一高一低，转头才露出笑意。',
+B101:'原版两边嘴角都上扬，实拍高低差不明显。新版改为闭嘴后单边挑嘴。',
+B121:'一边挑眉，一边压眉，最接近参考熊那种不太好惹的神情。',
+B053:'先软下眉毛，转头避开对方，嘴巴欲张又收。适合接在一声责备后面。',
+B051:'眉头抬起，眉尾下垂，嘴巴收住。跟 B045 连看反差最强。',
+B045:'眉头往鼻梁压下去，看起来马上就要发火。',
+B007:'下巴打开时，两边嘴角一起往上提。'
+};
+let cat='全部',page=0,r=[],pos=0,auto=false,timer,still=false,angle=0;
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+const url=s=>s;
+/*EXTRA_JS*/
+const title=t=>escape((t.id[0]==='S'?t.actor+' · ':'')+t.title);
+const file=(k,yes=false)=>url((yes?'still/':'gif/')+k+(yes?'.jpg':'.gif'));
+const n=c=>DATA.filter(t=>t.id[0]===c).length;
+$('stat').textContent=cuts.length?'双机位同步合成 '+cuts.length+' 段　 /　历史单机位 '+past.length+' 段　 /　左侧有参考图时，依次为参考、正面、侧面。':'这里收录此前的 '+past.length+' 段实机录像，尚未加入本轮新拍。';
+const pending=__PENDING__;
+if(pending.length)$('queue').innerHTML='<details><summary>待实拍 · '+pending.map(t=>t.id+' '+t.title).join('　')+'</summary><small>以下是动作编排，未计入实拍 GIF。</small>'+pending.map(t=>'<p><b>'+t.title+'　'+(t.duration/1000).toFixed(1)+' 秒</b>　<a href="'+t.origin+'" target="_blank" rel="noreferrer">表情参考 ↗</a><br>'+t.frames.map(f=>f.cue).join(' → ')+'</p>').join('')+'</details>';
+function want(t){return (cat==='全部'||(cat==='续拍'&&inSession(t))||(cat==='精选'&&!!notes[t.id])||cat===t.group||cat===names[t.id[0]])&&[t.id,t.kind,t.title,t.group,t.actor].join(' ').toLowerCase().includes($('q').value.trim().toLowerCase())}
+function stage(t,big=false){
+ if(t.joined&&(!big||angle===2))return '<div class="frame joined"><img class="real" data-joined="1" data-id="'+t.id+'" src="'+sharePath(t.id,!big)+'" alt="'+title(t)+' 合成实拍"></div>';
+ const key=t.id+(t.side&&big&&angle===1?'-side':'');
+ const du=t.side&&big&&angle===2;
+ const ref=t.ref&&(!big||!du)?'<img class="ref '+(t.id==='B101'?'bearRef':'')+'" src="'+url(t.ref)+'" alt="静态参考图">':'';
+ const face=k=>'<img class="real" data-id="'+k+'" src="'+file(k,!big)+'" alt="实体小熊实拍">';
+ return '<div class="frame '+(ref||du?'duo':t.side?'one':'')+'">'+ref+face(key)+(du?face(t.id+'-side'):'')+'</div>'
+}
+const observer=new IntersectionObserver(es=>es.forEach(e=>{let el=e.target;if(!el.isConnected)return;el.dataset.visible=+e.isIntersecting;refresh(el)}));
+function refresh(el){el.src=(el.dataset.joined?sharePath:file)(el.dataset.id,still||document.hidden||el.dataset.visible!=='1'||D.open||$('quiz').open||$('compare').open)}
+const update=()=>document.querySelectorAll('#grid .real').forEach(refresh);
+function draw(){
+ observer.disconnect();
+ r=DATA.filter(want).sort((a,b)=>rank(a)-rank(b));if(cat==='续拍')r.sort((a,b)=>b.time.localeCompare(a.time));
+ const pages=Math.max(1,Math.ceil(r.length/12));page=Math.max(0,Math.min(page,pages-1));
+ const chip=c=>'<button class="'+(cat===c?'on':'')+'">'+escape(c)+'</button>';
+ const prevX=$('groups')?.scrollLeft||0;
+ $('nav').innerHTML=['全部','续拍','精选',...Object.keys(names).filter(k=>n(k)&&cuts.length).map(k=>names[k])].map(chip).join('')+'<div id="groups">'+groups.map(chip).join('')+'</div>';
+ $('groups').scrollLeft=prevX;
+ $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.textContent;page=0;draw()});
+
+ $('count').textContent=r.length+' 段实拍 GIF';
+ $('info').textContent=cuts.length?'选择表情放大，切换正面、侧面或双机位。参考图保持静止。':'由旧录像逐帧转制，保留原有动作节奏。';
+ $('grid').innerHTML=r.slice(page*12,page*12+12).map((t,i)=>'<button class="card" data-n="'+(page*12+i)+'">'+stage(t)+'<span class="caption"><b>'+title(t)+'</b><span class="sub"><em>'+t.id+' · '+escape(t.group)+'</em><span>'+(t.side?'双机位':'旧录像')+'　'+t.secs.toFixed(1)+' 秒</span></span></span></button>').join('')||'<div class="empty">没有匹配的录像</div>';
+ document.querySelectorAll('.card').forEach(b=>b.onclick=()=>openAt(+b.dataset.n));
+ document.querySelectorAll('#grid .real').forEach(el=>observer.observe(el));
+ $('prev').disabled=!page;$('next').disabled=page+1===pages;$('play').disabled=!r.length;$('pg').textContent=(page+1)+' / '+pages
+}
+function openAt(i,run=false,a){
+ if(job)return;clearTimeout(timer);auto=run;pos=(i+r.length)%r.length;
+ const t=r[pos];angle=a??2;
+ if(!D.open){D.showModal();update()}
+ const desc=(t.ref?'静态参考 · ':'')+(t.side?(angle===2?'正面 USB ＋ 斜侧 Mac　已校正 '+Math.round(1000*t.delay)+' ms':angle?'斜侧 Mac':'正面 USB'):'历史单机位');
+ const links=[t.id,...(t.side?[t.id+'-side']:[])].map((k,j)=>'<a href="'+file(k)+'" download="'+k+'.gif">保存'+(t.side?j?'侧面':'正面':'')+' GIF</a>').join('');
+ D.innerHTML='<div class="head"><h2>'+t.id+'　'+title(t)+'</h2><button id="exit">关闭 ×</button></div>'+stage(t,true)+'<div id="comment">'+(notes[t.id]||'')+'</div><p id="label">'+desc+'　'+t.secs.toFixed(1)+' 秒</p>'+controlBar(t)+'<div id="links">'+links+(t.origin?'<a target="_blank" rel="noreferrer" href="'+escape(t.origin)+'">参考来源 ↗</a>':'')+'</div><div class="btns">'+(t.side?['正面','侧面','同步合成'].map((x,j)=>'<button data-a="'+j+'" class="'+(angle===j?'on':'')+'">'+x+'</button>').join(''):'')+'<button id="before">上一段</button><button id="go" class="on">'+(auto?'停止连演':'连演')+' '+(pos+1)+' / '+r.length+'</button><button id="after">下一段</button></div>';
+ bindControls(t);D.scrollTop=0;
+ D.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>openAt(pos,false,+b.dataset.a));
+ $('exit').onclick=()=>D.close();$('before').onclick=()=>openAt(pos-1);$('after').onclick=()=>openAt(pos+1);$('go').onclick=()=>openAt(pos,!auto,angle);
+ if(auto)timer=setTimeout(()=>{if(!D.open||document.hidden)return;if(pos+1<r.length)openAt(pos+1,true);else openAt(pos,false,angle)},t.secs*1000+140)
+}
+D.onclose=()=>{halt();clearTimeout(timer);D.innerHTML='';update()};document.onkeydown=e=>{if(!job&&D.open&&['ArrowLeft','ArrowRight'].includes(e.key))openAt(pos+(e.key==='ArrowLeft'?-1:1))};
+$('q').oninput=()=>{page=0;draw()};$('play').onclick=()=>openAt(page*12,true);$('pause').onclick=()=>{still=!still;update();$('pause').textContent=still?'播放':'定格'};
+$('prev').onclick=()=>{page--;draw();scrollTo(0,0)};$('next').onclick=()=>{page++;draw();scrollTo(0,0)};
+document.onvisibilitychange=()=>{update();if(document.hidden&&D.open)D.close()};galleryTop();draw();
+if(location.hash){const i=r.findIndex(t=>t.id===location.hash.slice(1));if(i>=0)openAt(i)}
+const scriptBook=/*BOOK*/[];
+if(scriptBook.length){
+ const have=new Set(cuts.map(t=>t.id)),todo=scriptBook.filter(t=>!have.has(t.id));
+ const actor=t=>t.actor?escape(t.actor)+'　':'';
+ const cues=t=>t.frames.map((f,i)=>'<tr class="'+(i===t.peak?'peak':'')+'"><th>'+(i===t.peak?'★ ': '')+(i+1)+'</th><td>'+f.ms+' ＋ '+f.hold+'</td><td>'+escape(f.cue||'')+' '+(Object.keys(f.targets).map(c=>c+f.targets[c]+'°').join(' ')||'回到自然位')+'</td></tr>').join('');
+ const b=$('queue');
+ b.innerHTML='<details id="scripts"><summary>分镜手册　'+scriptBook.length+' 条设计　·　已拍 '+have.size+'　·　待拍 '+todo.length+'</summary><p>头部 500 条，眉毛加演 3 条，明星参考 300 张，梗图 40 张。待拍项只有分镜和参考，不计入实拍。点开标题看逐拍参数。</p><div class="picker"><select id="area"><option value="">全部分镜</option><option value="B">头部</option><option value="S">明星</option><option value="M">梗图</option><option value="arm">上肢构想</option></select><select id="state"><option value="">不分进度</option><option value="no">待拍</option><option value="yes">已拍</option></select><input type="search" id="searchBook" placeholder="按演员、编号或情绪找"><button id="saveBook">导出筛选结果</button></div><p class="guide">角度按小熊自己的左右。F / G 为左眉内外，W / S 为右眉内外，A / U 为左右嘴角，M 为开口度（40° 闭，160° 开），E / X 为左右耳，D / P 为俯仰和偏航。表内为编排目标，没写的通道沿用上一拍。★ 标出主表情。</p><div id="bookGrid"></div><div class="picker"><button id="bkPrev">上一页</button><span id="bkCount"></span><button id="bkNext">下一页</button></div></details>';
+ let subset=[],sheet=0;
+ function refreshBook(){
+  const a=$('area').value,s=$('state').value,q=$('searchBook').value.trim().toLowerCase();
+  subset=scriptBook.filter(t=>(!a||(a==='arm'?t.arm:t.id[0]===a))&&(!s||have.has(t.id)===(s==='yes'))&&[t.id,t.actor,t.title,t.kind,t.group,t.arm].join(' ').toLowerCase().includes(q));
+  sheet=0;paintBook()
+ }
+ function paintBook(){
+  const pages=Math.max(1,Math.ceil(subset.length/12));
+  $('bkPrev').disabled=!sheet;$('bkNext').disabled=sheet+1===pages;
+  $('saveBook').disabled=!subset.length;
+  $('bkCount').textContent=subset.length+' 条　'+(sheet+1)+' / '+pages;
+  $('bookGrid').innerHTML=subset.slice(sheet*12,sheet*12+12).map(t=>'<article>'+(t.ref?'<a href="'+url(t.ref)+'" target="_blank" rel="noopener"><img loading="lazy" alt="静态参考" src="'+url(t.ref)+'"></a>':'')+'<details><summary><span>'+t.id+'　'+(have.has(t.id)?'已拍':'待拍')+'</span><br>'+actor(t)+escape(t.title)+'</summary><p>'+escape(t.kind)+'　'+(t.duration/1000).toFixed(1)+' 秒'+(t.arm?'<br>上肢构想（未执行）　'+escape(t.arm):'')+'</p><table><thead><tr><th>拍</th><th>过渡＋停留 ms</th><th>目标</th></tr></thead><tbody>'+cues(t)+'</tbody></table>'+(t.origin?'<a target="_blank" rel="noreferrer" href="'+escape(t.origin)+'">参考来源 ↗</a>':'')+'</details>'+(have.has(t.id)?'<button data-watch="'+t.id+'">看实拍</button>':'')+'</article>').join('')||'没有匹配的分镜';
+  document.querySelectorAll('[data-watch]').forEach(el=>el.onclick=()=>{cat='全部';$('q').value='';page=0;draw();openAt(r.findIndex(t=>t.id===el.dataset.watch))})
+ }
+ $('area').onchange=$('state').onchange=$('searchBook').oninput=refreshBook;
+ $('bkPrev').onclick=()=>{sheet--;paintBook()};$('bkNext').onclick=()=>{sheet++;paintBook()};
+ $('saveBook').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(subset,null,2)],{type:'application/json'}));a.download='毛眉齐-分镜-'+subset.length+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
+ $('scripts').ontoggle=()=>{if($('scripts').open&&!$('bookGrid').children.length)refreshBook()}
+}
+{
+ const rounds=[
+ ['B008','你认真的？','挑起单眉，扭头等你解释。'],
+ ['B051','我没惹你','两边眉尾一起垂，像在喊冤。'],
+ ['B009','熊式咆哮','压低眉头，露出一对尖角。'],
+ ['S002','笑开了花','抬起下巴，张嘴笑出声。'],
+ ['B421','收到','点头回应，最后回到正中。'],
+ ['B502','眉毛舞','看两道眉毛轮流抬起来。'],
+ ['B261','当场掉线','嘴巴张开，一下子愣住。'],
+ ['B401','再睡五分','眉毛放下来，困意就来了。']
+ ].filter(([k])=>cuts.some(t=>t.id===k));
+ const playGuess=$('guess');
+ playGuess.hidden=rounds.length<4;
+ const g=$('quiz');
+ const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ let test,step,score;
+ function nextRound(){
+  const [k,name,note]=test[step],options=mix([name,...mix(rounds.filter(t=>t[0]!==k)).slice(0,2).map(t=>t[1])]);
+  g.innerHTML='<div class="head"><h2>猜熊心思　'+(step+1)+' / '+test.length+'</h2><button id="leave">退出 ×</button></div><img class="clue" alt="根据小熊的动作猜情绪" src="'+file(k)+'"><div class="btns">'+options.map((s,j)=>'<button data-op="'+j+'">'+s+'</button>').join('')+'</div><p id="answer">猜一猜，这段表演的题目是什么？</p><button id="again" class="on" hidden></button>';
+  $('leave').onclick=()=>g.close();
+  g.querySelectorAll('button[data-op]').forEach(b=>b.onclick=()=>{
+   const ok=options[+b.dataset.op]===name;
+   if(ok)score++;
+   g.querySelectorAll('button[data-op]').forEach(x=>{x.disabled=true;if(options[+x.dataset.op]===name)x.className='on'});
+   $('answer').textContent=(ok?'猜对了！':'题目是「'+name+'」。')+note+'　'+k;
+   const last=step===test.length-1;
+   $('again').hidden=false;$('again').textContent=last?'猜对 '+score+' / '+test.length+'　再玩一轮':'下一题 →';
+   $('again').onclick=()=>{if(last)resetQuiz();else{step++;nextRound()}};
+  });
+ }
+ function resetQuiz(){test=mix(rounds).slice(0,5);step=score=0;nextRound()}
+ playGuess.onclick=()=>{resetQuiz();g.showModal();update()};
+ g.onclose=()=>{g.innerHTML='';update()};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&g.open)g.close()});
+}
+{
+ const compare=$('compare');
+ const sets=[
+ ['邪魅熊',['ref','B101','B121','B008'],'左上或最左边是你的参考图。看两侧眉毛离眼睛的距离，再看转头后哪一边先抬起来。'],
+ ['眉毛舞',['B501','B503','B502','B221'],'先比较两版假笑，再看左右接力和双眉对称的区别。'],
+ ['笑声大小',['B011','B007','B162','S002'],'从憋笑到仰头笑，留意嘴角、下巴和抬头的先后。'],
+ ['一秒变脸',['B045','B051','B009','B053'],'怒眉与八字眉交替排列，先看眉头的高低，再看嘴和下巴。']
+ ].filter(([n,keys])=>keys.every(k=>k==='ref'||cuts.some(t=>t.id===k)));
+ let mode=0,side=false;
+ function paintPanel(){
+  const [label,keys,help]=sets[mode];
+  compare.innerHTML='<div class="head"><h2>同屏比较</h2><button id="endPanel">关闭 ×</button></div><div class="btns">'+sets.map(([title],i)=>'<button data-set="'+i+'" class="'+(i===mode?'on':'')+'">'+title+'</button>').join('')+'<button id="reverse">看'+(side?'正面':'侧面')+'</button></div><div id="pairGrid">'+keys.map(k=>{
+   if(k==='ref')return '<div><img class="sample" src="'+url('refs/bear.jpg')+'" alt="用户参考熊"><p>参考图</p></div>';
+   const t=cuts.find(t=>t.id===k);
+   return '<div><img alt="实拍动图" src="'+file(k+(side?'-side':''))+'"><p>'+k+'　'+escape(t.title)+'</p></div>'
+  }).join('')+'</div><p class="hint">'+help+'</p>';
+  $('endPanel').onclick=()=>compare.close();
+  $('reverse').onclick=()=>{side=!side;paintPanel()};
+  compare.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{mode=+b.dataset.set;paintPanel()});
+ }
+ $('compareBtn').hidden=!sets.length;
+ $('compareBtn').onclick=()=>{paintPanel();compare.showModal();update()};
+ compare.onclose=()=>{compare.innerHTML='';update()};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&compare.open)compare.close()})
+}
+</script></body></html>
